@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
     xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
     xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ht="http://www.w3.org/1999/xhtml"
     xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:app="http://scdh.wwu.de/transform/app#"
     xmlns:seed="http://scdh.wwu.de/transform/seed#" xmlns:wit="http://scdh.wwu.de/transform/wit#"
@@ -418,6 +419,63 @@
             test="exists(//span[tokenize(@class) = 'reading-annotation'][matches(., 'above')])"/>
         <x:expect label="has 1 reading annotation"
             test="count(//span[tokenize(@class) = 'reading-annotation'])" select="1"/>
+    <x:scenario label="WADM annotations for TextAPI with CssSelector">
+        <x:context select="$tei-text"/>
+        <x:call template="app:css-selector-apparatus">
+            <x:param name="entries-map" select="$apparatus-entry-map"/>
+        </x:call>
+        <x:expect label="has annotationPage" test="map:contains(., 'annotationPage')"/>
+        <x:expect label="annotationPage has @context"
+            test="map:get(., 'annotationPage') => map:contains('@context')"/>
+        <x:expect label="annotationPage prev null"
+            test="map:get(., 'annotationPage') => map:get('@context') => string()"
+            select="'http://www.w3.org/ns/anno.jsonld'"/>
+        <x:expect label="annotationPage has id"
+            test="map:get(., 'annotationPage') => map:contains('id')"/>
+        <x:expect label="annotationPage a AnnotationPage"
+            test="map:get(., 'annotationPage') => map:get('type') => string()"
+            select="'AnnotationPage'"/>
+        <x:expect label="annotationPage prev null" pending="TODO: set null value"
+            test="map:get(., 'annotationPage') => map:get('prev') => string()" select="'null'"/>
+        <x:expect label="annotationPage next null" pending="TODO: set null value"
+            test="map:get(., 'annotationPage') => map:get('next') => string()" select="'null'"/>
+        <x:expect label="annotationPage has startIndex"
+            test="map:get(., 'annotationPage') => map:contains('startIndex')"/>
+        <x:expect label="annotationPage has items"
+            test="map:get(., 'annotationPage') => map:contains('items')"/>
+        <x:expect label="annotationPage has 2 items"
+            test="map:get(., 'annotationPage') => map:get('items') => array:size()" select="2"/>
+        <x:expect label="first item an Annotation"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('type') => string()"
+            select="'Annotation'"/>
+        <x:expect label="first item has id"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:contains('id')"/>
+        <x:expect label="first item has body"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:contains('body')"/>
+        <x:expect label="first item has target"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:contains('target')"/>
+        <x:expect label="body a TextualBody"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:get('type') => string()"
+            select="'TextualBody'"/>
+        <x:expect label="body format is text/html"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:get('format') => string()"
+            select="'text/html'"/>
+        <x:expect label="body has value"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:contains('value')"/>
+        <x:expect label="first item has 1 target"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:size()"
+            select="1"/>
+        <x:expect label="target has source"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:contains('source')"/>
+        <x:expect label="target has source the format of which is text/html"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:get('format') => string()"
+            select="'text/html'"/>
+        <x:expect label="target has CssSelector"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:get('selector') => map:get('type') => string()"
+            select="'CssSelector'"/>
+        <x:expect label="target selects element with the class named after the ID of sic[1]/text()"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:get('selector') => map:get('value') => string()"
+            select="'#' || $tei-text//t:sic[1]/text() ! generate-id(.)"/>
     </x:scenario>
 
 </x:description>
