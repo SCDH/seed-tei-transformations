@@ -215,6 +215,77 @@
                 </xsl:if>
             </xsl:template>
 
+            <!-- Generate WADM annotations using CSS selectors to the text
+                where the annotation body represents an apparatus entry.
+                This is can be used for generating TextAPI data. -->
+            <xsl:template name="app:css-selector-apparatus" as="map(*)" visibility="public">
+                <xsl:param name="entries-map" as="map(xs:string, map(*))"/>
+                <xsl:variable name="annotations" as="map(*)*">
+                    <xsl:for-each select="map:keys($entries-map)">
+                        <xsl:variable name="key" as="xs:string" select="."/>
+                        <xsl:variable name="entries" as="map(*)"
+                            select="map:get($entries-map, $key)"/>
+                        <xsl:variable name="ids" as="xs:string*"
+                            select="map:get($entries, 'entries')[1] => map:get('lemma-grouping-ids') => tokenize('-')"/>
+                        <xsl:variable name="body">
+                            <xsl:call-template name="app:apparatus-entry">
+                                <xsl:with-param name="entries" select="map:get($entries, 'entries')"
+                                />
+                            </xsl:call-template>
+                        </xsl:variable>
+                        <xsl:map>
+                            <xsl:map-entry key="'type'">Annotation</xsl:map-entry>
+                            <xsl:map-entry key="'id'" select="$key"/>
+                            <xsl:map-entry key="'body'">
+                                <xsl:map>
+                                    <xsl:map-entry key="'type'">TextualBody</xsl:map-entry>
+                                    <xsl:map-entry key="'format'">text/html</xsl:map-entry>
+                                    <xsl:map-entry key="'value'" select="serialize($body)"/>
+                                </xsl:map>
+                            </xsl:map-entry>
+                            <xsl:map-entry key="'target'">
+                                <xsl:variable name="targets" as="map(*)*">
+                                    <xsl:for-each select="$ids">
+                                        <xsl:variable name="text-node-id" as="xs:string" select="."/>
+                                        <xsl:map>
+                                            <xsl:map-entry key="'format'">text/html</xsl:map-entry>
+                                            <xsl:map-entry key="'source'">TODO</xsl:map-entry>
+                                            <xsl:map-entry key="'selector'">
+                                                <xsl:map>
+                                                  <xsl:map-entry key="'type'"
+                                                  >CssSelector</xsl:map-entry>
+                                                  <xsl:map-entry key="'value'"
+                                                  select="'#' || $text-node-id"/>
+                                                </xsl:map>
+                                            </xsl:map-entry>
+                                        </xsl:map>
+                                    </xsl:for-each>
+                                </xsl:variable>
+                                <xsl:sequence select="array { $targets }"/>
+                            </xsl:map-entry>
+                        </xsl:map>
+                    </xsl:for-each>
+                </xsl:variable>
+                <xsl:map>
+                    <xsl:map-entry key="'annotationPage'">
+                        <xsl:map>
+                            <xsl:map-entry key="'@context'"
+                                >http://www.w3.org/ns/anno.jsonld</xsl:map-entry>
+                            <xsl:map-entry key="'type'">AnnotationPage</xsl:map-entry>
+                            <xsl:map-entry key="'id'">TODO</xsl:map-entry>
+                            <!-- TODO: null -->
+                            <xsl:map-entry key="'prev'"/>
+                            <xsl:map-entry key="'next'"/>
+                            <xsl:map-entry key="'startIndex'" select="0"/>
+                            <xsl:map-entry key="'items'">
+                                <xsl:sequence select="array { $annotations }"/>
+                            </xsl:map-entry>
+                        </xsl:map>
+                    </xsl:map-entry>
+                </xsl:map>
+            </xsl:template>
+
+
 
             <!-- the template for an entry -->
             <xsl:template name="app:apparatus-entry" visibility="public">
