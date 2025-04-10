@@ -123,4 +123,10 @@
         <xsl:sequence select="substring($composed, $length - $size, $length)"/>
     </xsl:function>
 
+    <!-- a rewritable generate-id($arg as node()) function -->
+    <xsl:function name="common:generate-id" as="xs:string" visibility="public">
+        <xsl:param name="arg" as="node()"/>
+        <xsl:sequence select="generate-id($arg)"/>
+    </xsl:function>
+
 </xsl:package>
