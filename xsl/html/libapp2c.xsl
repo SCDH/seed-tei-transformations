@@ -260,24 +260,18 @@
                                 </xsl:map>
                             </xsl:map-entry>
                             <xsl:map-entry key="'target'">
-                                <xsl:variable name="targets" as="map(*)*">
-                                    <xsl:for-each select="$ids">
-                                        <xsl:variable name="text-node-id" as="xs:string" select="."/>
+                                <xsl:map>
+                                    <xsl:map-entry key="'format'">text/html</xsl:map-entry>
+                                    <xsl:map-entry key="'source'">TODO</xsl:map-entry>
+                                    <xsl:map-entry key="'selector'">
                                         <xsl:map>
-                                            <xsl:map-entry key="'format'">text/html</xsl:map-entry>
-                                            <xsl:map-entry key="'source'">TODO</xsl:map-entry>
-                                            <xsl:map-entry key="'selector'">
-                                                <xsl:map>
-                                                  <xsl:map-entry key="'type'"
-                                                  >CssSelector</xsl:map-entry>
-                                                  <xsl:map-entry key="'value'"
-                                                  select="'#' || $text-node-id"/>
-                                                </xsl:map>
-                                            </xsl:map-entry>
+                                            <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
+                                            <xsl:map-entry key="'value'"
+                                                select="$ids ! concat('.', .) => string-join(', ')"
+                                            />
                                         </xsl:map>
-                                    </xsl:for-each>
-                                </xsl:variable>
-                                <xsl:sequence select="array { $targets }"/>
+                                    </xsl:map-entry>
+                                </xsl:map>
                             </xsl:map-entry>
                         </xsl:map>
                     </xsl:for-each>
