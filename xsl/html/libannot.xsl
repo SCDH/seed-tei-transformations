@@ -6,7 +6,9 @@
 
   <xsl:use-package
     name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libcommon.xsl"
-    package-version="0.1.0"/>
+    package-version="0.1.0">
+    <xsl:accept component="function" names="common:generate-id#1" visibility="private"/>
+  </xsl:use-package>
 
   <!-- whether to wrap text nodes -->
   <xsl:param name="annot:wrap-text" as="xs:boolean" select="false()"/>
