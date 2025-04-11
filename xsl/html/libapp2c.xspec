@@ -245,20 +245,17 @@
             select="'text/html'"/>
         <x:expect label="body has value"
             test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:contains('value')"/>
-        <x:expect label="first item has 1 target"
-            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:size()"
-            select="1"/>
         <x:expect label="target has source"
-            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:contains('source')"/>
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:contains('source')"/>
         <x:expect label="target has source the format of which is text/html"
-            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:get('format') => string()"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:get('format') => string()"
             select="'text/html'"/>
         <x:expect label="target has CssSelector"
-            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:get('selector') => map:get('type') => string()"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:get('selector') => map:get('type') => string()"
             select="'CssSelector'"/>
         <x:expect label="target selects element with the class named after the ID of sic[1]/text()"
-            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => array:head() => map:get('selector') => map:get('value') => string()"
-            select="'#' || $tei-text//t:sic[1]/text() ! generate-id(.)"/>
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:get('selector') => map:get('value') => string()"
+            select="'.' || $tei-text//t:sic[1]/text() ! generate-id(.)"/>
     </x:scenario>
 
 </x:description>
