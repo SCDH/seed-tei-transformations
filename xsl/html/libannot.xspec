@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ht="http://www.w3.org/1999/xhtml"
+    xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:annot="http://scdh.wwu.de/transform/annotation#"
+    xmlns:t="http://www.tei-c.org/ns/1.0" stylesheet="libannot.xsl" run-as="external">
+
+    <x:variable name="x:saxon-config" href="../../saxon.he.xml"/>
+
+    <x:variable name="tei-text">
+        <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="de">
+            <teiHeader>
+                <fileDesc>
+                    <titleStmt>
+                        <title>Test</title>
+                    </titleStmt>
+                </fileDesc>
+                <encodingDesc>
+                    <!--variantEncoding method="parallel-segmentation" location="internal"/-->
+                </encodingDesc>
+            </teiHeader>
+            <text xml:id="the-text">
+                <front>
+                    <div>
+                        <head>Vorrede</head>
+                        <p>Der hochwohlgebohrenen Prinzessin Z.</p>
+                    </div>
+                </front>
+                <body>
+                    <div xml:id="d1" n="1">
+                        <head>Erstes Hauptstück</head>
+                        <div xml:id="d1.1">
+                            <head>Des ersten Hauptstücks erster Teil</head>
+                            <p n="1" xml:id="d1.1.p1">Synthetische Urteile a priori beweisen
+                                objektive Realität im Satz über die Summe der Innenwinkel des <app
+                                    xml:id="d1.1.a1"><lem>Dreiecks</lem><rdg wit="#N"><hi
+                                            rendition="it">n</hi>-Ecks</rdg></app>.</p>
+                            <p n="2" xml:id="d1.1.p2">Vorausgesetzt werden die Sätze über
+                                Wechselwinkel und Gegenwinkel an <sic>Paralellen</sic>, die durch
+                                eine dritte Gerade geschnitten werden.</p>
+                        </div>
+                    </div>
+                    <div xml:id="d2" n="2">
+                        <lg>
+                            <l>
+                                <w n="1">Beim</w>
+                                <w n="2">Styx</w><pc>!</pc>
+                                <w n="3">Drüber</w>
+                            </l>
+                        </lg>
+                    </div>
+                </body>
+            </text>
+        </TEI>
+    </x:variable>
+
+    <x:variable name="app1" select="map {'entry-id': 'd1.1.a1',
+        'entry': $tei-text//t:app[1],
+        'type': 1, 
+        'number': 1, 
+        'line-number': 5,
+        'lemma-text-nodes': $tei-text//t:app[1]/t:lem/text(),
+        'lemma-grouping-ids': '$tei-text//t:app[1]/t:lem/text() ! generate-id(.)' }"/>
+
+    <x:variable name="sic1" select="map {'entry-id': generate-id($tei-text//t:sic[1]),
+                     'entry': $tei-text//t:sic[1],
+                     'type': 1,
+                     'number': 2,
+                     'line-number': 7,
+                     'lemma-text-nodes': $tei-text//t:sic[1]/text(),
+                     'lemma-grouping-ids': $tei-text//t:sic[1]/text() ! generate-id(.) }"/>
+
+    <x:variable name="apparatus-entries" select="$sic1, $app1"/>
+
+    <x:variable name="apparatus-entry-map" select="map{
+        map:get($sic1, 'entry-id'): map {'entry': map:get($sic1, 'entry-id'), 'entries': $sic1, 'number': 2, 'after': true()},
+        map:get($app1, 'entry-id'): map {'entry': map:get($app1, 'entry-id'), 'entries': $app1, 'number': 1, 'after': true()}
+        }"/>
+
+
+    <x:scenario label="WADM annotations for TextAPI with CssSelector">
+        <x:context select="$tei-text"/>
+        <x:call function="annot:annotation-page-with-css-selectors">
+            <x:param name="entries-map" select="$apparatus-entry-map"/>
+        </x:call>
+        <x:expect label="has annotationPage" test="map:contains(., 'annotationPage')"/>
+        <x:expect label="annotationPage has @context"
+            test="map:get(., 'annotationPage') => map:contains('@context')"/>
+        <x:expect label="annotationPage prev null"
+            test="map:get(., 'annotationPage') => map:get('@context') => string()"
+            select="'http://www.w3.org/ns/anno.jsonld'"/>
+        <x:expect label="annotationPage has id"
+            test="map:get(., 'annotationPage') => map:contains('id')"/>
+        <x:expect label="annotationPage a AnnotationPage"
+            test="map:get(., 'annotationPage') => map:get('type') => string()"
+            select="'AnnotationPage'"/>
+        <x:expect label="annotationPage prev null" pending="TODO: set null value"
+            test="map:get(., 'annotationPage') => map:get('prev') => string()" select="'null'"/>
+        <x:expect label="annotationPage next null" pending="TODO: set null value"
+            test="map:get(., 'annotationPage') => map:get('next') => string()" select="'null'"/>
+        <x:expect label="annotationPage has startIndex"
+            test="map:get(., 'annotationPage') => map:contains('startIndex')"/>
+        <x:expect label="annotationPage has items"
+            test="map:get(., 'annotationPage') => map:contains('items')"/>
+        <x:expect label="annotationPage has 2 items"
+            test="map:get(., 'annotationPage') => map:get('items') => array:size()" select="2"/>
+        <x:expect label="first item an Annotation"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('type') => string()"
+            select="'Annotation'"/>
+        <x:expect label="first item has id"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:contains('id')"/>
+        <x:expect label="first item has body"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:contains('body')"/>
+        <x:expect label="first item has target"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:contains('target')"/>
+        <x:expect label="body a TextualBody"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:get('type') => string()"
+            select="'TextualBody'"/>
+        <x:expect label="body format is text/html"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:get('format') => string()"
+            select="'text/html'"/>
+        <x:expect label="body has value"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('body') => map:contains('value')"/>
+        <x:expect label="target has source"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:contains('source')"/>
+        <x:expect label="target has source the format of which is text/html"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:get('format') => string()"
+            select="'text/html'"/>
+        <x:expect label="target has CssSelector"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:get('selector') => map:get('type') => string()"
+            select="'CssSelector'"/>
+        <x:expect label="target selects element with the class named after the ID of sic[1]/text()"
+            test="map:get(., 'annotationPage') => map:get('items') => array:head() => map:get('target') => map:get('selector') => map:get('value') => string()"
+            select="'.' || $tei-text//t:sic[1]/text() ! generate-id(.)"/>
+    </x:scenario>
+
+</x:description>
