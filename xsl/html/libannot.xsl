@@ -1,3 +1,6 @@
+<!-- XSLT components for generating an apparatus based on WADM annotations like use in TextAPI
+
+-->
 <xsl:package
   name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libannot.xsl"
   package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
