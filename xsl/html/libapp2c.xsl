@@ -16,6 +16,7 @@
     xmlns:i18n="http://scdh.wwu.de/transform/i18n#" xmlns:app="http://scdh.wwu.de/transform/app#"
     xmlns:seed="http://scdh.wwu.de/transform/seed#"
     xmlns:common="http://scdh.wwu.de/transform/common#"
+    xmlns:annot="http://scdh.wwu.de/transform/annotation#"
     xpath-default-namespace="http://www.tei-c.org/ns/1.0" exclude-result-prefixes="#all"
     version="3.1">
 
@@ -30,6 +31,12 @@
         <xsl:accept component="function"
             names="i18n:language#1 i18n:language-direction#1 i18n:language-align#1 i18n:direction-embedding#1"
             visibility="private"/>
+    </xsl:use-package>
+
+    <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libannot.xsl"
+        package-version="1.0.0">
+        <xsl:accept component="function" names="annot:css-selector#1" visibility="private"/>
     </xsl:use-package>
 
     <xsl:use-package
@@ -217,7 +224,11 @@
 
             <!-- Generate WADM annotations using CSS selectors to the text
                 where the annotation body represents an apparatus entry.
-                This is can be used for generating TextAPI data. -->
+                This is can be used for generating TextAPI data.
+
+                This produce JSON-LD like specified as AnnotationPage in
+                https://textapi.sub.uni-goettingen.de/page/annotation_specs/#annotation-page
+            -->
             <xsl:template name="app:css-selector-apparatus" as="map(*)" visibility="public">
                 <xsl:param name="entries-map" as="map(xs:string, map(*))"/>
                 <xsl:variable name="annotations" as="map(*)*">
@@ -225,8 +236,6 @@
                         <xsl:variable name="key" as="xs:string" select="."/>
                         <xsl:variable name="entries" as="map(*)"
                             select="map:get($entries-map, $key)"/>
-                        <xsl:variable name="ids" as="xs:string*"
-                            select="map:get($entries, 'entries')[1] => map:get('lemma-grouping-ids') => tokenize('-')"/>
                         <xsl:variable name="body">
                             <xsl:call-template name="app:apparatus-entry">
                                 <xsl:with-param name="entries" select="map:get($entries, 'entries')"
@@ -250,8 +259,11 @@
                                     <xsl:map-entry key="'selector'">
                                         <xsl:map>
                                             <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
+                                            <!-- If IDs shall have prefixes or the like
+                                                you should do this by redefining annot:css-selector#1.
+                                            -->
                                             <xsl:map-entry key="'value'"
-                                                select="$ids ! concat('.', .) => string-join(', ')"
+                                                select="map:get($entries, 'entries')[1] => map:get('lemma-text-nodes') => annot:css-selector()"
                                             />
                                         </xsl:map>
                                     </xsl:map-entry>

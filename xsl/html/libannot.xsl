@@ -32,4 +32,12 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- This generates a class selector for the given nodes. -->
+  <xsl:function name="annot:css-selector" as="xs:string" visibility="public">
+    <xsl:param name="lemma-text-nodes" as="node()*"/>
+    <!-- Should we rather make a selector by IDs: #... ? -->
+    <xsl:value-of
+      select="$lemma-text-nodes ! common:generate-id(.) ! concat('.', .) => string-join(', ')"/>
+  </xsl:function>
+
 </xsl:package>
