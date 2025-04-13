@@ -27,7 +27,7 @@
   <!-- a common css class for the span carrying a wrap text node -->
   <xsl:param name="annot:wrapper-class" as="xs:string" select="'source-text'"/>
 
-  <!-- named template for wrapping text nodes -->
+  <!-- named template for wrapping text nodes into <span class="..." id="...">the text node</span> -->
   <xsl:template name="annot:text-node" visibility="final">
     <xsl:context-item as="text()" use="required"/>
     <xsl:choose>
@@ -46,9 +46,9 @@
   </xsl:template>
 
 
-  <!-- Generate WADM a annotation page with annotations
-    where the target use CSS selectors to the text and
-    where the annotation body represents an apparatus entry.
+  <!-- Generate WADM a annotation page with annotations from the apparatus
+    where the annotation body represents an apparatus entry
+    and where the target has a selector to the text
     This is can be used for generating TextAPI data.
 
     This produce JSON-LD like specified as AnnotationPage in
@@ -57,11 +57,12 @@
     This function takes a entries-map as first parameter, of type like produced
     by seed:note-based-apparatus-nodes-map#2.
 
-    This function takes a function as second parameter that creates a selector from
-    a nested map(*) from seed:note-based-apparatus-nodes-map#2. You can use
-    annot:css-selector#1 for making CssSelectors.
+    This function is a higher order function. The second parameter
+    is a function that creates a selector from
+    a nested map(*) from seed:note-based-apparatus-nodes-map#2.
+    You can, e.g., pass in annot:css-selector-by-class#1 for making CssSelectors.
   -->
-  <xsl:function name="annot:annotation-page" as="map(*)" visibility="final">
+  <xsl:function name="annot:apparatus-page" as="map(*)" visibility="final">
     <xsl:param name="entries-map" as="map(xs:string, map(*))"/>
     <xsl:param name="selector-fun" as="function (map(*)) as map(xs:string, item()*)"/>
     <!-- generate a sequence of annotation objects first -->
@@ -118,25 +119,27 @@
   <!-- make a CssSelector for a given map(*) entry from map(xs:string, map(*))
     This function can be used as the second argument to annot:annotation-page#2.
   -->
-  <xsl:function name="annot:css-selector" as="map(xs:string, item()*)" visibility="final">
+  <xsl:function name="annot:css-selector-by-class" as="map(xs:string, item()*)" visibility="final">
     <xsl:param name="entries" as="map(*)"/>
     <xsl:map>
       <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
-      <!-- If IDs shall have prefixes or the like
-            you should do this by redefining annot:css-selector#1.
-          -->
       <xsl:map-entry key="'value'"
-        select="map:get($entries, 'entries')[1] => map:get('lemma-text-nodes') => annot:css-selector-value()"
+        select="(map:get($entries, 'entries')[1] => map:get('lemma-text-nodes')) ! common:generate-id(.) ! concat('.', .) => string-join(', ')"
       />
     </xsl:map>
   </xsl:function>
 
-  <!-- This generates a class selector for the given nodes. -->
-  <xsl:function name="annot:css-selector-value" as="xs:string" visibility="public">
-    <xsl:param name="lemma-text-nodes" as="node()*"/>
-    <!-- Should we rather make a selector by IDs: #... ? -->
-    <xsl:value-of
-      select="$lemma-text-nodes ! common:generate-id(.) ! concat('.', .) => string-join(', ')"/>
+  <!-- make a CssSelector for a given map(*) entry from map(xs:string, map(*))
+    This function can be used as the second argument to annot:annotation-page#2.
+  -->
+  <xsl:function name="annot:css-selector-by-id" as="map(xs:string, item()*)" visibility="final">
+    <xsl:param name="entries" as="map(*)"/>
+    <xsl:map>
+      <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
+      <xsl:map-entry key="'value'"
+        select="(map:get($entries, 'entries')[1] => map:get('lemma-text-nodes')) ! common:generate-id(.) ! concat('#', ., '-wrapper') => string-join(', ')"
+      />
+    </xsl:map>
   </xsl:function>
 
 </xsl:package>
