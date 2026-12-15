@@ -606,36 +606,47 @@ Note, that there is a default mode in this package.
         <xsl:param name="context" as="element()" required="false" select="."/>
     </xsl:template>
 
-    <!-- wraps text nodes into spans for line-based -->
+    <!-- wraps text nodes into spans and adds class attributes -->
     <xsl:template name="text:line-facs-linking" visibility="final">
         <xsl:context-item as="text()" use="required"/>
         <xsl:param name="content" as="item()*" select="." required="false"/>
+        <span>
+            <xsl:attribute name="class">
+                <xsl:for-each select="$text:class-decorators">
+                    <xsl:sequence select=".($content)"/>
+                </xsl:for-each>
+            </xsl:attribute>
+            <xsl:copy-of select="$content"/>
+        </span>
+    </xsl:template>
+
+    <xsl:variable name="text:class-decorators" as="(function (text()) as xs:string*)*"
+        visibility="public"
+        select="function-lookup(xs:QName('text:node-id'), 1), function-lookup(xs:QName('text:lb-class-decorator'), 1)"/>
+
+    <!-- returns a class name based on generate-id -->
+    <xsl:function name="text:node-id" as="xs:string*">
+        <xsl:param name="text" as="text()"/>
+        <xsl:value-of select="'text-' || generate-id($text)"/>
+    </xsl:function>
+
+    <!-- returns a class name for line-based highlighting -->
+    <xsl:function name="text:lb-class-decorator" as="xs:string*">
+        <xsl:param name="text" as="node()"/>
+        <xsl:variable name="lb" as="element(lb)?" select="$text/preceding::lb[1]"/>
         <xsl:choose>
-            <xsl:when test="not($text:line-facs-linking)">
-                <xsl:copy-of select="$content"/>
+            <xsl:when test="not($text:line-facs-linking) or empty($lb)"/>
+            <xsl:when test="$lb/@facs">
+                <xsl:value-of select="'facs-' || $lb/@facs => replace('^#', '')"/>
+            </xsl:when>
+            <xsl:when test="$lb/@xml:id">
+                <xsl:value-of select="'facs-' || $lb/@xml:id"/>
             </xsl:when>
             <xsl:otherwise>
-                <xsl:variable name="lb" as="element(lb)?" select="preceding::lb[1]"/>
-                <xsl:variable name="facs" as="xs:string">
-                    <xsl:choose>
-                        <xsl:when test="$lb/@facs">
-                            <xsl:value-of select="$lb/@facs => replace('^#', '')"/>
-                        </xsl:when>
-                        <xsl:when test="$lb/@xml:id">
-                            <xsl:value-of select="$lb/@xml:id"/>
-                        </xsl:when>
-                        <xsl:otherwise>
-                            <xsl:value-of select="generate-id($lb)"/>
-                        </xsl:otherwise>
-                    </xsl:choose>
-                </xsl:variable>
-                <span class="facs-{$facs} text-{generate-id(.)} line-snippet"
-                    data-linefacs="{$facs}">
-                    <xsl:copy-of select="$content"/>
-                </span>
+                <xsl:value-of select="'facs-' || generate-id($lb)"/>
             </xsl:otherwise>
         </xsl:choose>
-    </xsl:template>
+    </xsl:function>
 
 
 </xsl:package>
