@@ -554,7 +554,7 @@
                 </facsimile>
             </TEI>
         </x:context>
-        <x:expect label="has line snippets" test="exists(//*[tokenize(@class) = 'line-snippet'])"/>
+        <x:expect label="has line snippets" test="exists(//*[tokenize(@class) = 'facs-snippet'])"/>
         <x:expect label="snippets in fl1.1"
             test="//*[tokenize(@class) = 'facs-fl1.1'] ! normalize-space(.)"
             select="('Synthetische Urteile', 'a priori', 'be')"/>
@@ -588,7 +588,7 @@
             </TEI>
         </x:context>
         <x:expect label="no line snippets"
-            test="exists(//*[tokenize(@class) = 'line-snippet']) => not()"/>
+            test="exists(//*[tokenize(@class) = 'facs-snippet']) => not()"/>
     </x:scenario>
 
 </x:description>
