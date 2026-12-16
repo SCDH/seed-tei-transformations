@@ -40,6 +40,8 @@
         <xsl:accept component="variable" names="text:diplomatic" visibility="public"/>
         <xsl:accept component="variable" names="text:diplomatic-hyphen" visibility="public"/>
         <xsl:accept component="variable" names="text:line-facs-linking" visibility="public"/>
+        <xsl:accept component="variable" names="text:text-wrapping" visibility="public"/>
+        <xsl:accept component="variable" names="text:class-resolvers" visibility="public"/>
 
         <xsl:override>
 
