@@ -90,7 +90,7 @@ Note, that the default mode is html:html!
     name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libtext.xsl"
     package-version="1.0.0">
     <xsl:accept component="*" names="*" visibility="hidden"/>
-    <xsl:accept component="variable" names="text:line-facs-linking" visibility="hidden"/>
+    <xsl:accept component="variable" names="text:line-facs-linking" visibility="private"/>
   </xsl:use-package>
 
   <xsl:use-package
@@ -101,7 +101,9 @@ Note, that the default mode is html:html!
 
   <xsl:use-package
     name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libprose.xsl"
-    package-version="1.0.0"/>
+    package-version="1.0.0">
+    <xsl:accept component="variable" names="text:line-facs-linking" visibility="hidden"/>
+  </xsl:use-package>
 
   <xsl:mode name="html:html" on-no-match="shallow-skip" visibility="public"/>
 
