@@ -51,6 +51,9 @@ Note, that there is a default mode in this package.
 
     <!-- a sequence of function references for making HTML class attribute values -->
     <xsl:variable name="text:class-resolvers" as="(function (node()) as xs:string*)*"
+        visibility="public" select="()"/>
+
+    <xsl:variable name="text:class-resolvers-in-libtext" as="(function (node()) as xs:string*)*"
         visibility="public"
         select="function-lookup(xs:QName('text:node-id'), 1), function-lookup(xs:QName('text:lb-class'), 1)"/>
 
@@ -633,10 +636,13 @@ Note, that there is a default mode in this package.
         <xsl:param name="context" as="text()" select="." required="false"/>
         <xsl:choose>
             <xsl:when test="$text:text-wrapping">
+                <!-- call all class resolver functions on the current context -->
+                <xsl:variable name="classes" as="xs:string*"
+                    select="($text:class-resolvers, $text:class-resolvers-in-libtext) ! .($context)"/>
                 <span>
-                    <!-- call all class resolver functions on the current context -->
-                    <xsl:attribute name="class"
-                        select="$text:class-resolvers ! .($context) => string-join(' ')"/>
+                    <xsl:if test="not(empty($classes))">
+                        <xsl:attribute name="class" select="string-join($classes, ' ')"/>
+                    </xsl:if>
                     <xsl:copy-of select="$content"/>
                 </span>
             </xsl:when>
