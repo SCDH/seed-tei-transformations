@@ -18,6 +18,7 @@
     xmlns:common="http://scdh.wwu.de/transform/common#"
     xmlns:text="http://scdh.wwu.de/transform/text#"
     xmlns:compat="http://scdh.wwu.de/transform/compat#"
+    xmlns:annot="http://scdh.wwu.de/transform/annotation#"
     xpath-default-namespace="http://www.tei-c.org/ns/1.0" exclude-result-prefixes="#all"
     version="3.1">
 
@@ -44,6 +45,10 @@
         package-version="1.0.0">
         <xsl:accept component="variable" names="wit:witness" visibility="private"/>
     </xsl:use-package>
+
+    <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libannot.xsl"
+        package-version="1.0.0"> </xsl:use-package>
 
     <xsl:use-package
         name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libentry2.xsl"
@@ -248,30 +253,9 @@
                         <xsl:with-param name="entries" select="$entry"/>
                     </xsl:call-template>
                 </xsl:variable>
-                <xsl:map>
-                    <xsl:map-entry key="'type'">Annotation</xsl:map-entry>
-                    <xsl:map-entry key="'id'" select="seed:entry-class($entry)"/>
-                    <xsl:map-entry key="'body'">
-                        <xsl:map>
-                            <xsl:map-entry key="'type'">TextualBody</xsl:map-entry>
-                            <xsl:map-entry key="'format'">text/html</xsl:map-entry>
-                            <xsl:map-entry key="'value'" select="serialize($body)"/>
-                        </xsl:map>
-                    </xsl:map-entry>
-                    <xsl:map-entry key="'target'">
-                        <xsl:map>
-                            <xsl:map-entry key="'format'">text/html</xsl:map-entry>
-                            <xsl:map-entry key="'source'">TODO</xsl:map-entry>
-                            <xsl:map-entry key="'selector'">
-                                <xsl:map>
-                                    <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
-                                    <xsl:map-entry key="'value'"
-                                        select="'.' || seed:entry-class($entry)"/>
-                                </xsl:map>
-                            </xsl:map-entry>
-                        </xsl:map>
-                    </xsl:map-entry>
-                </xsl:map>
+                <xsl:variable name="class" as="xs:string" select="seed:entry-class($entry)"/>
+                <xsl:sequence
+                    select="annot:annotation(map:get($entry, 'entry-id'), $body, '.' || $class)"/>
             </xsl:function>
 
 
