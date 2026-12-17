@@ -118,6 +118,31 @@ see xsl/projects/alea/preview.xsl
             string-join($lemma-text, ' ')"/>
     </xsl:function>
 
+    <!-- for a given entry map, this function returns a mapping of text nodes to the entry's identifier -->
+    <xsl:function name="seed:entry-map-by-text-node" as="map(xs:string, xs:string)"
+        visibility="final">
+        <xsl:param name="entry" as="map(*)"/>
+        <xsl:variable as="xs:string" name="entry-id" select="seed:entry-class($entry)"/>
+        <xsl:map>
+            <xsl:for-each select="map:get($entry, 'lemma-text-nodes')">
+                <xsl:map-entry key="." select="$entry-id"/>
+            </xsl:for-each>
+        </xsl:map>
+    </xsl:function>
+
+    <xsl:function name="seed:entry-class" as="xs:string" visibility="public">
+        <xsl:param name="entry" as="map(*)"/>
+        <xsl:sequence select="map:get($entry, 'entry-id')"/>
+    </xsl:function>
+
+    <xsl:function name="seed:entry-maps-by-text-node" as="map(xs:string, xs:string+)"
+        visibility="final">
+        <xsl:param name="entries" as="map(*)*"/>
+        <xsl:sequence
+            select="map:merge($entries ! seed:entry-map-by-text-node(.), map {'duplicates': 'combine'})"
+        />
+    </xsl:function>
+
     <!--
         This generates a map for an apparatus entry with all there is needed
         for grouping and creating the entry.

@@ -62,7 +62,7 @@
         </TEI>
     </x:variable>
 
-    <x:variable name="app1" select="map {'entry-id': 'd1.1.a1',
+    <x:variable name="app1" as="map(*)" select="map {'entry-id': 'd1.1.a1',
         'entry': $tei-text//t:app[1],
         'type': 1, 
         'number': 1, 
@@ -70,7 +70,7 @@
         'lemma-text-nodes': $tei-text//t:app[1]/t:lem/text(),
         'lemma-grouping-ids': '$tei-text//t:app[1]/t:lem/text() ! generate-id(.)' }"/>
 
-    <x:variable name="sic1" select="map {'entry-id': generate-id($tei-text//t:sic[1]),
+    <x:variable name="sic1" as="map(*)" select="map {'entry-id': generate-id($tei-text//t:sic[1]),
                      'entry': $tei-text//t:sic[1],
                      'type': 1,
                      'number': 2,
@@ -78,7 +78,7 @@
                      'lemma-text-nodes': $tei-text//t:sic[1]/text(),
                      'lemma-grouping-ids': $tei-text//t:sic[1]/text() ! generate-id(.) }"/>
 
-    <x:variable name="apparatus-entries" select="$sic1, $app1"/>
+    <x:variable name="apparatus-entries" as="map(*)*" select="$sic1, $app1"/>
 
     <x:variable name="apparatus-entry-map" select="map{
         map:get($sic1, 'entry-id'): map {'entry': map:get($sic1, 'entry-id'), 'entries': $sic1, 'number': 2, 'after': true()},
@@ -424,14 +424,14 @@
     <x:scenario label="WADM annotations with CssSelector">
         <x:context select="$tei-text"/>
         <x:call template="app:css-selector-apparatus">
-            <x:param name="entries-map" select="$apparatus-entry-map"/>
+            <x:param name="entries" select="$apparatus-entries"/>
         </x:call>
         <x:expect label="annotationPage has 2 items" test="array:size(.)" select="2"/>
         <x:expect label="first item an Annotation"
             test="array:head(.) => map:get('type') => string()" select="'Annotation'"/>
         <x:expect label="first item has id" test="array:head(.) => map:contains('id')"/>
-        <x:expect label="first item id is" test="array:head(.) => map:get('id')" pending="not yet"
-            select="''"/>
+        <x:expect label="first item id is" test="array:head(.) => map:get('id')"
+            select="generate-id($tei-text//t:sic[1])"/>
         <x:expect label="first item has body" test="array:head(.) => map:contains('body')"/>
         <x:expect label="first item has target" test="array:head(.) => map:contains('target')"/>
         <x:expect label="body a TextualBody"
@@ -450,10 +450,9 @@
         <x:expect label="target has CssSelector"
             test="array:head(.) => map:get('target') => map:get('selector') => map:get('type') => string()"
             select="'CssSelector'"/>
-        <x:expect label="target selects element with the class named after the ID of sic[1]/text()"
+        <x:expect label="target selects element with the class named after entry ID"
             test="array:head(.) => map:get('target') => map:get('selector') => map:get('value') => string()"
-            select="'.' || $tei-text//t:sic[1]/text() ! generate-id(.)"/>
-        <x:expect label="result"/>
+            select="'.' || map:get($sic1, 'entry-id')"/>
     </x:scenario>
 
 </x:description>

@@ -80,6 +80,7 @@ see xsl/projects/alea/preview.xsl
         <xsl:accept component="function" names="seed:mk-entry-map#4" visibility="final"/>
         <xsl:accept component="mode" names="seed:lemma-text-nodes" visibility="public"/>
         <xsl:accept component="function" names="seed:shorten-lemma#1" visibility="public"/>
+        <xsl:accept component="function" names="seed:entry-class#1" visibility="public"/>
         <xsl:accept component="variable" names="compat:*" visibility="hidden"/>
     </xsl:use-package>
 
@@ -353,7 +354,7 @@ see xsl/projects/alea/preview.xsl
         where the annotation body represents an apparatus entry.
         This is can be used for generating TextAPI data. -->
     <xsl:template name="app:css-selector-apparatus" as="array(map(*))" visibility="abstract">
-        <xsl:param name="entries-map" as="map(xs:string, map(*))"/>
+        <xsl:param name="entries" as="map(*)*"/>
     </xsl:template>
 
 
