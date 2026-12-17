@@ -130,6 +130,9 @@ http://www.saxonica.com/documentation/index/configuration-file.html
           <package
                name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libannot.xsl"
                version="1.0.0" sourceLocation="xsl/html/libannot.xsl"/>
+          <package
+               name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libpers.xsl"
+               version="1.0.0" sourceLocation="xsl/html/libpers.xsl"/>
 
 
           <package
