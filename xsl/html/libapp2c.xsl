@@ -234,7 +234,7 @@
             <!-- Generate WADM annotations using CSS selectors to the text
                 where the annotation body represents an apparatus entry.
                 This is can be used for generating TextAPI data. -->
-            <xsl:template name="app:css-selector-apparatus" as="map(*)" visibility="public">
+            <xsl:template name="app:css-selector-apparatus" as="array(map(*))" visibility="public">
                 <xsl:param name="entries-map" as="map(xs:string, map(*))"/>
                 <xsl:variable name="annotations" as="map(*)*">
                     <xsl:for-each select="map:keys($entries-map)">
@@ -276,23 +276,7 @@
                         </xsl:map>
                     </xsl:for-each>
                 </xsl:variable>
-                <xsl:map>
-                    <xsl:map-entry key="'annotationPage'">
-                        <xsl:map>
-                            <xsl:map-entry key="'@context'"
-                                >http://www.w3.org/ns/anno.jsonld</xsl:map-entry>
-                            <xsl:map-entry key="'type'">AnnotationPage</xsl:map-entry>
-                            <xsl:map-entry key="'id'">TODO</xsl:map-entry>
-                            <!-- TODO: null -->
-                            <xsl:map-entry key="'prev'"/>
-                            <xsl:map-entry key="'next'"/>
-                            <xsl:map-entry key="'startIndex'" select="0"/>
-                            <xsl:map-entry key="'items'">
-                                <xsl:sequence select="array { $annotations }"/>
-                            </xsl:map-entry>
-                        </xsl:map>
-                    </xsl:map-entry>
-                </xsl:map>
+                <xsl:sequence select="array { $annotations }"/>
             </xsl:template>
 
 

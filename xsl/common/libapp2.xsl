@@ -352,7 +352,7 @@ see xsl/projects/alea/preview.xsl
     <!-- Generate WADM annotations using CSS selectors to the text
         where the annotation body represents an apparatus entry.
         This is can be used for generating TextAPI data. -->
-    <xsl:template name="app:css-selector-apparatus" as="map(*)" visibility="abstract">
+    <xsl:template name="app:css-selector-apparatus" as="array(map(*))" visibility="abstract">
         <xsl:param name="entries-map" as="map(xs:string, map(*))"/>
     </xsl:template>
 
