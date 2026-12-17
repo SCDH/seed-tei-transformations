@@ -294,6 +294,41 @@ see xsl/projects/alea/preview.xsl
                 }"/>
     </xsl:function>
 
+    <!-- make entries in context from an XPath expression and with a provided function for getting the envolved text nodes -->
+    <xsl:function name="seed:mk-entries" as="map(*)*" visibility="final">
+        <xsl:param name="context" as="node()*"/>
+        <xsl:param name="app-entries-xpath" as="xs:string"/>
+        <xsl:param name="type" as="xs:integer"/>
+        <xsl:param name="lemma-text-nodes-function" as="function (element()) as text()*"/>
+        <!-- we first generate a sequence of all elements that should show up in the apparatus -->
+        <xsl:variable name="entry-elements" as="element()*">
+            <xsl:choose>
+                <xsl:when test="count($context) eq 1">
+                    <xsl:evaluate as="element()*" context-item="$context" expand-text="true"
+                        xpath="$app-entries-xpath"/>
+                </xsl:when>
+                <xsl:when test="empty($context)">
+                    <xsl:sequence select="()"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:for-each select="$context">
+                        <xsl:evaluate as="element()*" context-item="." expand-text="true"
+                            xpath="$app-entries-xpath"/>
+                    </xsl:for-each>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:variable>
+        <xsl:message use-when="system-property('debug') eq 'true'">
+            <xsl:text>Elements for apparatus: </xsl:text>
+            <xsl:value-of select="$entry-elements ! name()"/>
+        </xsl:message>
+        <xsl:sequence as="map(*)*"
+            select="$entry-elements ! seed:mk-entry-map(., position(), $type, $lemma-text-nodes-function(.))"
+        />
+    </xsl:function>
+
+
+
     <xsl:function name="seed:get-id" as="xs:string">
         <xsl:param name="context" as="node()"/>
         <xsl:choose>
