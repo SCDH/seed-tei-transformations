@@ -125,14 +125,16 @@ see xsl/projects/alea/preview.xsl
         <xsl:variable as="xs:string" name="entry-id" select="seed:entry-class($entry)"/>
         <xsl:map>
             <xsl:for-each select="map:get($entry, 'lemma-text-nodes')">
-                <xsl:map-entry key="." select="$entry-id"/>
+                <xsl:map-entry key="generate-id(.)" select="$entry-id"/>
             </xsl:for-each>
         </xsl:map>
     </xsl:function>
 
+    <xsl:variable name="seed:class-prefix" as="xs:string" select="''" visibility="public"/>
+
     <xsl:function name="seed:entry-class" as="xs:string" visibility="public">
         <xsl:param name="entry" as="map(*)"/>
-        <xsl:sequence select="map:get($entry, 'entry-id')"/>
+        <xsl:sequence select="$seed:class-prefix || map:get($entry, 'entry-id')"/>
     </xsl:function>
 
     <xsl:function name="seed:entry-maps-by-text-node" as="map(xs:string, xs:string+)"

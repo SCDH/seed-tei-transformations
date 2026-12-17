@@ -54,8 +54,10 @@
         name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libentry2.xsl"
         package-version="1.0.0">
         <xsl:accept component="*" names="*" visibility="hidden"/>
-        <xsl:accept component="function" names="seed:entry-map-by-text-node#1" visibility="private"
-        />
+        <xsl:accept component="function" names="seed:entry-map-by-text-node#1" visibility="private"/>
+        <xsl:override>
+            <xsl:variable name="seed:class-prefix" as="xs:string" select="'crit-'"/>
+        </xsl:override>
     </xsl:use-package>
 
     <xsl:use-package
@@ -783,14 +785,18 @@
         </style>
     </xsl:template>
 
+    <xsl:variable name="app:static-class" as="xs:string" select="'annot-crit'" visibility="public"/>
+
     <!-- a closure over a sequence of entries that serves as a HTML class resolver for text node wrappers -->
-    <xsl:function name="seed:entries-class-resolver" as="function (node()) as xs:string*"
-        visiblity="final">
+    <xsl:function name="app:entries-class-resolver" as="function (node()) as xs:string*"
+        visibility="final">
         <xsl:param name="entries" as="map(*)*"/>
+        <xsl:param name="static-class" as="xs:string"/>
         <xsl:variable name="entries-by-text-node" as="map(xs:string, xs:string+)"
             select="map:merge($entries ! seed:entry-map-by-text-node(.), map {'duplicates': 'combine'})"/>
         <xsl:sequence select="function ($node as node()) as xs:string* {
-            map:get($entries-by-text-node, generate-id($node))
+            let $classes:= map:get($entries-by-text-node, generate-id($node)) return
+            if (empty($classes)) then () else ($classes, $static-class)
             }"/>
     </xsl:function>
 
