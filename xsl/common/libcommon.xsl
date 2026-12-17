@@ -8,6 +8,15 @@
 
     <xsl:expose component="*" visibility="public" names="*"/>
 
+    <xsl:function name="common:unique" as="node()*">
+        <xsl:param name="nodes" as="node()*"/>
+        <xsl:for-each-group select="$nodes" group-by="generate-id()">
+            <xsl:if test="current-group()[1]">
+                <xsl:sequence select="."/>
+            </xsl:if>
+        </xsl:for-each-group>
+    </xsl:function>
+
     <!-- local names of block elements, separated by comma -->
     <xsl:param name="common:block-elements-csv" as="xs:string"
         select="'p,ab,l,lg,div,div1,div2,div3,div4,div5,div6,div7'"/>
