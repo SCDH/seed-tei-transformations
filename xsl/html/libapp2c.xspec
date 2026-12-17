@@ -421,37 +421,31 @@
             test="count(//span[tokenize(@class) = 'reading-annotation'])" select="1"/>
     </x:scenario>
 
-    <x:scenario label="WADM annotations with CssSelector">
+    <x:scenario label="WADM annotation with CssSelector from $sic1">
         <x:context select="$tei-text"/>
-        <x:call template="app:css-selector-apparatus">
-            <x:param name="entries" select="$apparatus-entries"/>
+        <x:call function="app:css-selector-apparatus">
+            <x:param name="entry" select="$sic1"/>
         </x:call>
-        <x:expect label="annotationPage has 2 items" test="array:size(.)" select="2"/>
-        <x:expect label="first item an Annotation"
-            test="array:head(.) => map:get('type') => string()" select="'Annotation'"/>
-        <x:expect label="first item has id" test="array:head(.) => map:contains('id')"/>
-        <x:expect label="first item id is" test="array:head(.) => map:get('id')"
+        <x:expect label="first item an Annotation" test=". => map:get('type') => string()"
+            select="'Annotation'"/>
+        <x:expect label="first item has id" test=". => map:contains('id')"/>
+        <x:expect label="first item id is" test=". => map:get('id')"
             select="generate-id($tei-text//t:sic[1])"/>
-        <x:expect label="first item has body" test="array:head(.) => map:contains('body')"/>
-        <x:expect label="first item has target" test="array:head(.) => map:contains('target')"/>
+        <x:expect label="first item has body" test=". => map:contains('body')"/>
+        <x:expect label="first item has target" test=". => map:contains('target')"/>
         <x:expect label="body a TextualBody"
-            test="array:head(.) => map:get('body') => map:get('type') => string()"
-            select="'TextualBody'"/>
+            test=". => map:get('body') => map:get('type') => string()" select="'TextualBody'"/>
         <x:expect label="body format is text/html"
-            test="array:head(.) => map:get('body') => map:get('format') => string()"
-            select="'text/html'"/>
-        <x:expect label="body has value"
-            test="array:head(.) => map:get('body') => map:contains('value')"/>
-        <x:expect label="target has source"
-            test="array:head(.) => map:get('target') => map:contains('source')"/>
+            test=". => map:get('body') => map:get('format') => string()" select="'text/html'"/>
+        <x:expect label="body has value" test=". => map:get('body') => map:contains('value')"/>
+        <x:expect label="target has source" test=". => map:get('target') => map:contains('source')"/>
         <x:expect label="target has source the format of which is text/html"
-            test="array:head(.) => map:get('target') => map:get('format') => string()"
-            select="'text/html'"/>
+            test=". => map:get('target') => map:get('format') => string()" select="'text/html'"/>
         <x:expect label="target has CssSelector"
-            test="array:head(.) => map:get('target') => map:get('selector') => map:get('type') => string()"
+            test=". => map:get('target') => map:get('selector') => map:get('type') => string()"
             select="'CssSelector'"/>
         <x:expect label="target selects element with the class named after entry ID"
-            test="array:head(.) => map:get('target') => map:get('selector') => map:get('value') => string()"
+            test=". => map:get('target') => map:get('selector') => map:get('value') => string()"
             select="'.' || map:get($sic1, 'entry-id')"/>
     </x:scenario>
 

@@ -231,52 +231,40 @@
                 </xsl:if>
             </xsl:template>
 
-            <!-- Generate WADM annotations using CSS selectors to the text
-                where the annotation body represents an apparatus entry.
+            <!-- Generate Web Annotation with CSS selector from an apparatus entry.
                 This is can be used for generating TextAPI data. -->
-            <xsl:template name="app:css-selector-apparatus" as="array(map(*))" visibility="public">
-                <xsl:param name="entries" as="map(*)*"/>
-                <xsl:message>
-                    <xsl:text>entries </xsl:text>
-                    <xsl:value-of select="count($entries)"/>
-                </xsl:message>
-                <xsl:variable name="annotations" as="map(*)*">
-                    <xsl:for-each select="$entries">
-                        <xsl:message>creating annotation</xsl:message>
-                        <xsl:variable name="entry" as="map(*)" select="."/>
-                        <xsl:variable name="body">
-                            <xsl:call-template name="app:apparatus-entry">
-                                <xsl:with-param name="entries" select="$entry"/>
-                            </xsl:call-template>
-                        </xsl:variable>
+            <xsl:function name="app:css-selector-apparatus" as="map(*)" visibility="public">
+                <xsl:param name="entry" as="map(*)"/>
+                <xsl:variable name="body">
+                    <xsl:call-template name="app:apparatus-entry">
+                        <xsl:with-param name="entries" select="$entry"/>
+                    </xsl:call-template>
+                </xsl:variable>
+                <xsl:map>
+                    <xsl:map-entry key="'type'">Annotation</xsl:map-entry>
+                    <xsl:map-entry key="'id'" select="seed:entry-class($entry)"/>
+                    <xsl:map-entry key="'body'">
                         <xsl:map>
-                            <xsl:map-entry key="'type'">Annotation</xsl:map-entry>
-                            <xsl:map-entry key="'id'" select="seed:entry-class($entry)"/>
-                            <xsl:map-entry key="'body'">
+                            <xsl:map-entry key="'type'">TextualBody</xsl:map-entry>
+                            <xsl:map-entry key="'format'">text/html</xsl:map-entry>
+                            <xsl:map-entry key="'value'" select="serialize($body)"/>
+                        </xsl:map>
+                    </xsl:map-entry>
+                    <xsl:map-entry key="'target'">
+                        <xsl:map>
+                            <xsl:map-entry key="'format'">text/html</xsl:map-entry>
+                            <xsl:map-entry key="'source'">TODO</xsl:map-entry>
+                            <xsl:map-entry key="'selector'">
                                 <xsl:map>
-                                    <xsl:map-entry key="'type'">TextualBody</xsl:map-entry>
-                                    <xsl:map-entry key="'format'">text/html</xsl:map-entry>
-                                    <xsl:map-entry key="'value'" select="serialize($body)"/>
-                                </xsl:map>
-                            </xsl:map-entry>
-                            <xsl:map-entry key="'target'">
-                                <xsl:map>
-                                    <xsl:map-entry key="'format'">text/html</xsl:map-entry>
-                                    <xsl:map-entry key="'source'">TODO</xsl:map-entry>
-                                    <xsl:map-entry key="'selector'">
-                                        <xsl:map>
-                                            <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
-                                            <xsl:map-entry key="'value'"
-                                                select="'.' || seed:entry-class($entry)"/>
-                                        </xsl:map>
-                                    </xsl:map-entry>
+                                    <xsl:map-entry key="'type'">CssSelector</xsl:map-entry>
+                                    <xsl:map-entry key="'value'"
+                                        select="'.' || seed:entry-class($entry)"/>
                                 </xsl:map>
                             </xsl:map-entry>
                         </xsl:map>
-                    </xsl:for-each>
-                </xsl:variable>
-                <xsl:sequence select="array { $annotations }"/>
-            </xsl:template>
+                    </xsl:map-entry>
+                </xsl:map>
+            </xsl:function>
 
 
 
