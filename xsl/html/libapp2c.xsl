@@ -46,6 +46,14 @@
     </xsl:use-package>
 
     <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libentry2.xsl"
+        package-version="1.0.0">
+        <xsl:accept component="*" names="*" visibility="hidden"/>
+        <xsl:accept component="function" names="seed:entry-map-by-text-node#1" visibility="private"
+        />
+    </xsl:use-package>
+
+    <xsl:use-package
         name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libapp2.xsl"
         package-version="1.0.0">
 
@@ -790,5 +798,16 @@
             <xsl:value-of select="$app:popup-css => unparsed-text()"/>
         </style>
     </xsl:template>
+
+    <!-- a closure over a sequence of entries that serves as a HTML class resolver for text node wrappers -->
+    <xsl:function name="seed:entries-class-resolver" as="function (node()) as xs:string*"
+        visiblity="final">
+        <xsl:param name="entries" as="map(*)*"/>
+        <xsl:variable name="entries-by-text-node" as="map(xs:string, xs:string+)"
+            select="map:merge($entries ! seed:entry-map-by-text-node(.), map {'duplicates': 'combine'})"/>
+        <xsl:sequence select="function ($node as node()) as xs:string* {
+            map:get($entries-by-text-node, generate-id($node))
+            }"/>
+    </xsl:function>
 
 </xsl:package>
