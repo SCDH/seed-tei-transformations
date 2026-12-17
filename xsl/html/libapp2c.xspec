@@ -446,7 +446,7 @@
             select="'CssSelector'"/>
         <x:expect label="target selects element with the class named after entry ID"
             test=". => map:get('target') => map:get('selector') => map:get('value') => string()"
-            select="'.' || map:get($sic1, 'entry-id')"/>
+            select="'.crit-' || map:get($sic1, 'entry-id')"/>
     </x:scenario>
 
 </x:description>
