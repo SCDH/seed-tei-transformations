@@ -148,6 +148,7 @@ Note, that the default mode is html:html!
         <xsl:call-template name="html:js-modules"/>
         <xsl:call-template name="html:js"/>
         <xsl:call-template name="html:last-in-head-hook"/>
+        <xsl:call-template name="html:annotations"/>
       </head>
       <body>
         <xsl:call-template name="html:first-in-body-hook"/>
@@ -321,6 +322,8 @@ Note, that the default mode is html:html!
   <xsl:template name="html:after-body-additional-js" visibility="public"/>
 
   <xsl:template name="html:last-in-head-hook" visibility="public"/>
+
+  <xsl:template name="html:annotations" visibility="public"/>
 
   <xsl:template name="html:content" visibility="public"/>
 
