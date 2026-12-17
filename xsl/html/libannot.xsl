@@ -38,8 +38,8 @@
     <xsl:function name="annot:page" visibility="public">
         <xsl:param name="id" as="xs:string"/>
         <xsl:param name="annotations" as="map(*)*"/>
-        <xsl:param name="type" as="xs:string"/>
-        <xsl:param name="label" as="map(*)"/>
+        <xsl:param name="type" as="xs:string*"/>
+        <xsl:param name="label" as="map(*)?"/>
         <xsl:map>
             <xsl:map-entry key="'annotationPage'">
                 <xsl:map>
@@ -53,7 +53,7 @@
                         </xsl:choose>
                     </xsl:map-entry>
                     <xsl:map-entry key="'id'" select="$id"/>
-                    <xsl:if test="map:size($label) > 0">
+                    <xsl:if test="not(empty($label)) and map:size($label) > 0">
                         <xsl:map-entry key="'label'" select="$label"/>
                     </xsl:if>
                     <!-- TODO: null -->
