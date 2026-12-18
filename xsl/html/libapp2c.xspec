@@ -429,8 +429,8 @@
         <x:expect label="first item an Annotation" test=". => map:get('type') => string()"
             select="'Annotation'"/>
         <x:expect label="first item has id" test=". => map:contains('id')"/>
-        <x:expect label="first item id is" test=". => map:get('id')"
-            select="generate-id($tei-text//t:sic[1])"/>
+        <x:expect label="first item id is"
+            test=". => map:get('id') => ends-with(generate-id($tei-text//t:sic[1]))"/>
         <x:expect label="first item has body" test=". => map:contains('body')"/>
         <x:expect label="first item has target" test=". => map:contains('target')"/>
         <x:expect label="body a TextualBody"

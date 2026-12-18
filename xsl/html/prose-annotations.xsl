@@ -104,9 +104,10 @@
           <xsl:with-param name="entries" select="$person-annotations"/>
         </xsl:call-template>
         <xsl:call-template name="annot:script">
-          <xsl:with-param name="id" select="'#' || $app:static-class"/>
+          <xsl:with-param name="id" select="$annot:source || '#' || $app:static-class"/>
           <xsl:with-param name="annotations"
             select="$prose:apparatus-entries ! app:css-selector-apparatus(.)"/>
+          <xsl:with-param name="class" select="'.' || $app:static-class"/>
         </xsl:call-template>
 
       </xsl:template>

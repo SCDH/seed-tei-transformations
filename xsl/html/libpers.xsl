@@ -100,10 +100,13 @@
     <xsl:param name="xpath" as="xs:string" select="$pers:entries-xpath"/>
     <xsl:param name="type" as="xs:integer" select="$pers:type-id"/>
     <xsl:param name="entries" as="map(*)*" select="pers:entries(., $pers:entries-xpath, $type)"/>
+    <xsl:param name="id" as="xs:string" select="$annot:source || '#' || $pers:static-class"/>
+    <xsl:param name="class" as="xs:string?" select="'.' || $pers:static-class"/>
     <xsl:call-template name="annot:script">
-      <xsl:with-param name="id" select="'persons'"/>
+      <xsl:with-param name="id" select="$id"/>
       <xsl:with-param name="annotations"
         select="($entries ! pers:get-linked(.) => common:unique()) ! pers:as-annotation(.)"/>
+      <xsl:with-param name="class" select="$class"/>
     </xsl:call-template>
   </xsl:template>
 
