@@ -11,6 +11,7 @@
   xmlns:seed="http://scdh.wwu.de/transform/seed#"
   xmlns:compat="http://scdh.wwu.de/transform/compat#"
   xmlns:pers="http://scdh.wwu.de/transform/person#"
+  xmlns:place="http://scdh.wwu.de/transform/place#"
   xmlns:prose="http://scdh.wwu.de/transform/prose#"
   xmlns:annot="http://scdh.wwu.de/transform/annotation#" exclude-result-prefixes="#all"
   xpath-default-namespace="http://www.tei-c.org/ns/1.0" version="3.0" default-mode="prose">
@@ -65,6 +66,12 @@
   <xsl:variable name="person-annotations" as="map(*)*" select="pers:entries(.)"/>
 
   <xsl:use-package
+    name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libplace.xsl"
+    package-version="1.0.0"/>
+
+  <xsl:variable name="place-annotations" as="map(*)*" select="place:entries(.)"/>
+
+  <xsl:use-package
     name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libtext.xsl"
     package-version="1.0.0">
     <xsl:accept component="*" names="*" visibility="hidden"/>
@@ -72,6 +79,7 @@
       <xsl:variable name="text:text-wrapping" as="xs:boolean" select="true()"/>
       <xsl:variable name="text:class-resolvers" as="(function (node()) as xs:string*)*" select="(
         pers:class-resolver($person-annotations),
+        place:class-resolver($place-annotations),
         app:entries-class-resolver($prose:apparatus-entries, $app:static-class)
         )"/>
     </xsl:override>
@@ -105,6 +113,9 @@
       <xsl:template name="html:annotations">
         <xsl:call-template name="pers:script">
           <xsl:with-param name="entries" select="$person-annotations"/>
+        </xsl:call-template>
+        <xsl:call-template name="place:script">
+          <xsl:with-param name="entries" select="$place-annotations"/>
         </xsl:call-template>
         <xsl:call-template name="annot:script">
           <xsl:with-param name="id" select="$annot:source || '#' || $app:static-class"/>
