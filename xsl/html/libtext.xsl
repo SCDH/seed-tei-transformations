@@ -375,9 +375,11 @@ Note, that there is a default mode in this package.
             <!-- The first element is presented in the text. So order matters! -->
             <xsl:template match="choice">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="choice">
+                <span>
                     <xsl:call-template name="text:standard-attributes"/>
-                    <xsl:call-template name="text:class-attribute"/>
+                    <xsl:call-template name="text:class-attribute">
+                        <xsl:with-param name="additional" select="local-name(*[1])"/>
+                    </xsl:call-template>
                     <xsl:apply-templates select="@*"/>
                     <xsl:apply-templates select="*[1]"/>
                 </span>
@@ -389,7 +391,7 @@ Note, that there is a default mode in this package.
             <xsl:template
                 match="choice[seg and exists($wit:witness) and (seg/@source ! tokenize(.) ! replace(., '^#', '')) = $wit:witness]">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="choice">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@*"/>
                     <xsl:apply-templates
@@ -403,9 +405,9 @@ Note, that there is a default mode in this package.
             <!-- the text contains the corrected passage (emendatio) -->
             <xsl:template match="choice[sic and corr]" use-when="not($compat:first-child)">
                 <xsl:apply-templates mode="text:hook-before" select="corr"/>
-                <span class="corr">
+                <span>
                     <xsl:call-template name="text:class-attribute">
-                        <xsl:with-param name="context" select="corr"/>
+                        <xsl:with-param name="additional" select="'corr'"/>
                     </xsl:call-template>
                     <xsl:apply-templates select="@*, corr/@*"/>
                     <xsl:apply-templates select="corr/node()"/>
@@ -417,7 +419,7 @@ Note, that there is a default mode in this package.
             <!-- the text contains the regularized passage -->
             <xsl:template match="choice[orig and reg]" use-when="not($compat:first-child)">
                 <xsl:apply-templates mode="text:hook-before" select="reg"/>
-                <span class="reg">
+                <span>
                     <xsl:call-template name="text:class-attribute">
                         <xsl:with-param name="context" select="reg"/>
                     </xsl:call-template>
@@ -431,7 +433,7 @@ Note, that there is a default mode in this package.
             <!-- the text contains the expanded word -->
             <xsl:template match="choice[abbr and expan]" use-when="not($compat:first-child)">
                 <xsl:apply-templates mode="text:hook-before" select="expan"/>
-                <span class="expan">
+                <span>
                     <xsl:call-template name="text:class-attribute">
                         <xsl:with-param name="context" select="expan"/>
                     </xsl:call-template>
@@ -445,7 +447,7 @@ Note, that there is a default mode in this package.
             <!-- a scribal correction with deletion and addition -->
             <xsl:template match="subst[del and add]">
                 <xsl:apply-templates mode="text:hook-before" select="add"/>
-                <span class="add subst">
+                <span>
                     <xsl:call-template name="text:class-attribute">
                         <xsl:with-param name="context" select="add"/>
                     </xsl:call-template>
@@ -475,7 +477,7 @@ Note, that there is a default mode in this package.
 
             <xsl:template match="unclear">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="unclear">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@* | node()"/>
                 </span>
@@ -487,7 +489,7 @@ Note, that there is a default mode in this package.
             <xsl:template
                 match="sic | corr | orig | reg | abbr | expan | seg | quote | q | del | add">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="{name(.)}">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@* | node()"/>
                 </span>
@@ -499,7 +501,7 @@ Note, that there is a default mode in this package.
 
             <xsl:template match="supplied[not(parent::choice)]">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="supplied">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@* | node()"/>
                 </span>

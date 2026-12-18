@@ -99,8 +99,8 @@
         <xsl:call-template name="body"/>
       </xsl:template>
 
-      <xsl:variable name="html:extra-js" as="xs:anyURI*"
-        select="resolve-uri('sortable-table.js', static-base-uri())"/>
+      <!--xsl:variable name="html:extra-js" as="xs:anyURI*"
+        select="resolve-uri('sortable-table.js', static-base-uri())"/-->
 
       <xsl:template name="html:annotations">
         <xsl:call-template name="pers:script">
