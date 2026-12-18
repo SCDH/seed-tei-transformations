@@ -137,7 +137,7 @@ http://www.saxonica.com/documentation/index/configuration-file.html
                name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libpers.xsl"
                version="1.0.0" sourceLocation="xsl/html/libpers.xsl"/>
           <package
-               name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libpers.xsl"
+               name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libplace.xsl"
                version="1.0.0" sourceLocation="xsl/html/libplace.xsl"/>
 
 
