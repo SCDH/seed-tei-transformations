@@ -47,7 +47,7 @@
         <xsl:param name="id" as="xs:string"/>
         <xsl:param name="annotations" as="map(*)*"/>
         <xsl:param name="type" as="xs:string*"/>
-        <xsl:param name="label" as="map(*)?"/>
+        <xsl:param name="label" as="item()?"/>
         <xsl:param name="class" as="xs:string?"/>
         <xsl:map>
             <xsl:map-entry key="'@context'" select="$annot:context"/>
@@ -60,7 +60,7 @@
                 </xsl:choose>
             </xsl:map-entry>
             <xsl:map-entry key="'id'" select="$id"/>
-            <xsl:if test="not(empty($label)) and map:size($label) > 0">
+            <xsl:if test="not(empty($label))">
                 <xsl:map-entry key="'label'" select="$label"/>
             </xsl:if>
             <xsl:if test="$class">
@@ -83,11 +83,11 @@
         <xsl:param name="id" as="xs:string" required="true"/>
         <xsl:param name="annotations" as="map(*)*" required="true"/>
         <xsl:param name="type" as="xs:string*" select="()"/>
-        <xsl:param name="label" as="map(*)" select="map {}"/>
+        <xsl:param name="label" as="item()?" select="()"/>
         <xsl:param name="class" as="xs:string?" select="()"/>
         <script type="{$annot:content-type}">
             <xsl:sequence
-                select="serialize(annot:page($id, $annotations, $type, $label, $class), map {'method': 'json', 'indent': true()})"
+                select="serialize(annot:page($id, $annotations, $type, $label, $class), map {'method': 'json', 'indent': true(), 'escape-solidus': false()})"
             />
         </script>
     </xsl:template>

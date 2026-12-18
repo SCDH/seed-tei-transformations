@@ -32,6 +32,10 @@
 
   <xsl:variable name="pers:static-class" as="xs:string?" select="'annot-person'"/>
 
+  <xsl:variable name="pers:label" as="item()?" select="'Persons'" visibility="public"/>
+
+  <xsl:variable name="pers:type" as="xs:string*" select="'Persons'"/>
+
   <!-- XPath for getting linked persons -->
   <xsl:variable name="pers:entries-xpath" as="xs:string" visibility="public">
     <xsl:value-of>
@@ -99,11 +103,15 @@
     <xsl:context-item as="document-node()" use="required"/>
     <xsl:param name="xpath" as="xs:string" select="$pers:entries-xpath"/>
     <xsl:param name="type" as="xs:integer" select="$pers:type-id"/>
+    <xsl:param name="annot-type" as="xs:string*" select="$pers:type"/>
+    <xsl:param name="label" as="item()?" select="$pers:label"/>
     <xsl:param name="entries" as="map(*)*" select="pers:entries(., $pers:entries-xpath, $type)"/>
     <xsl:param name="id" as="xs:string" select="$annot:source || '#' || $pers:static-class"/>
     <xsl:param name="class" as="xs:string?" select="'.' || $pers:static-class"/>
     <xsl:call-template name="annot:script">
       <xsl:with-param name="id" select="$id"/>
+      <xsl:with-param name="type" select="$annot-type"/>
+      <xsl:with-param name="label" select="$label"/>
       <xsl:with-param name="annotations"
         select="($entries ! pers:get-linked(.) => common:unique()) ! pers:as-annotation(.)"/>
       <xsl:with-param name="class" select="$class"/>
