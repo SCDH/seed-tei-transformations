@@ -45,8 +45,7 @@ Note, that there is a default mode in this package.
     <xsl:param name="text:line-facs-linking" as="xs:boolean" select="false()" required="false"/>
 
     <!-- whether to wrap every text node into a span element -->
-    <xsl:param name="text:text-wrapping" as="xs:boolean" select="$text:line-facs-linking"
-        required="false"/>
+    <xsl:variable name="text:text-wrapping" as="xs:boolean" select="false()" visibility="public"/>
 
 
     <!-- a sequence of function references for making HTML class attribute values -->
@@ -635,7 +634,7 @@ Note, that there is a default mode in this package.
         <xsl:param name="content" as="item()*" select="." required="false"/>
         <xsl:param name="context" as="text()" select="." required="false"/>
         <xsl:choose>
-            <xsl:when test="$text:text-wrapping">
+            <xsl:when test="$text:text-wrapping or $text:line-facs-linking">
                 <!-- call all class resolver functions on the current context -->
                 <xsl:variable name="classes" as="xs:string*"
                     select="($text:class-resolvers, $text:class-resolvers-in-libtext) ! .($context)"/>

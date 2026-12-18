@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- a transformation that just outputs the text using libprose.xsl and outputting apparatus and notes as popups -->
+<!-- a transformation that just outputs the text using libprose.xsl, while apparatus go into web annotations embedded in the HTML header
+
+-->
 <xsl:package
   name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/prose-with-popups.xsl"
   package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
@@ -67,6 +69,7 @@
     package-version="1.0.0">
     <xsl:accept component="*" names="*" visibility="hidden"/>
     <xsl:override>
+      <xsl:variable name="text:text-wrapping" as="xs:boolean" select="true()"/>
       <xsl:variable name="text:class-resolvers" as="(function (node()) as xs:string*)*" select="(
         pers:class-resolver($person-annotations),
         app:entries-class-resolver($prose:apparatus-entries, $app:static-class)
