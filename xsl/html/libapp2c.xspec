@@ -449,4 +449,53 @@
             select="'.crit-' || map:get($sic1, 'entry-id')"/>
     </x:scenario>
 
+    <x:scenario label="web annotations via default mode, overall structure">
+        <x:context select="$tei-text" mode="app:annotations"/>
+        <x:expect label="has @context" test="map:contains(., '@context')"/>
+        <x:expect label="has @type" test="map:contains(., 'type')"/>
+        <x:expect label="is AnnotationCollection"
+            test="map:get(., 'type') => array:filter(function ($x) { $x = 'AnnotationCollection' }) => array:size()"
+            select="1"/>
+        <x:expect label="is CriticalApparatus"
+            test="map:get(., 'type') => array:filter(function ($x) { $x = 'CriticalApparatus' }) => array:size()"
+            select="1"/>
+        <x:expect label="has collection class" test="map:contains(., 'collectionClass')"/>
+        <x:expect label="collection class is annot-crit"
+            test="map:get(., 'collectionClass') => string()" select="'annot-crit'"/>
+        <x:expect label="has positive total" test="map:get(., 'total') > 0"/>
+        <x:expect label="count of items equals total"
+            test="map:get(., 'first') => map:get('items') => array:size() - map:get(., 'total')"
+            select="0"/>
+        <x:expect label="first annot has id"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('id')"/>
+        <x:expect label="first annot has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('type')"/>
+        <x:expect label="first annot has body"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('body')"/>
+        <x:expect label="first annot has target"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('target')"/>
+        <x:expect label="first annot has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('type') => string()"
+            select="'Annotation'"/>
+        <x:expect label="first annot has body value"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:contains('value')"/>
+        <x:expect label="first annot has body format"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:contains('format')"/>
+        <x:expect label="first annot has body type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:contains('type')"/>
+        <x:expect label="first annot has target value"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:contains('source')"/>
+        <x:expect label="first annot has target format"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:contains('format')"/>
+        <x:expect label="first annot has target selector"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:contains('selector')"/>
+        <x:expect label="first annot's selector has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:contains('type')"/>
+        <x:expect label="first annot's selector has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:contains('value')"/>
+        <x:expect label="first annot's selector has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:get('type') => string()"
+            select="'CssSelector'"/>
+    </x:scenario>
+
 </x:description>

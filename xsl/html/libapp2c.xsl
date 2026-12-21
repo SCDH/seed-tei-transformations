@@ -20,7 +20,9 @@
     xmlns:compat="http://scdh.wwu.de/transform/compat#"
     xmlns:annot="http://scdh.wwu.de/transform/annotation#"
     xpath-default-namespace="http://www.tei-c.org/ns/1.0" exclude-result-prefixes="#all"
-    version="3.1">
+    default-mode="app:annotations" version="3.1">
+
+    <xsl:output method="json" media-type="application/ld+json" profile="'asdf'" indent="yes"/>
 
     <!-- with false (default), there are some specific templates for alternative text in choice -->
     <xsl:param name="compat:first-child" as="xs:boolean" select="false()" static="true"/>
@@ -29,6 +31,15 @@
 
     <!-- whether or not to have the "lemma]" in apparatus entries -->
     <xsl:param name="app:lemma" as="xs:boolean" select="true()" required="false"/>
+
+    <xsl:variable name="app:annotations-id" select="$annot:source || '#critical-apparatus'"/>
+
+    <xsl:variable name="app:annotations-label" as="item()?" select="'Critical Apparatus'"/>
+
+    <xsl:variable name="app:annotations-type" as="xs:string*" select="'CriticalApparatus'"/>
+
+    <xsl:variable name="app:static-class" as="xs:string" select="'annot-crit'" visibility="public"/>
+
 
     <xsl:import href="../common/libkeys.xsl"/>
 
@@ -785,8 +796,6 @@
         </style>
     </xsl:template>
 
-    <xsl:variable name="app:static-class" as="xs:string" select="'annot-crit'" visibility="public"/>
-
     <!-- a closure over a sequence of entries that serves as a HTML class resolver for text node wrappers -->
     <xsl:function name="app:entries-class-resolver" as="function (node()) as xs:string*"
         visibility="final">
@@ -799,5 +808,18 @@
             if (empty($classes)) then () else ($classes, $static-class)
             }"/>
     </xsl:function>
+
+
+    <!-- making web annotations with apparatus entries as annotation bodies -->
+
+    <xsl:mode name="app:annotations" on-no-match="deep-skip"/>
+
+    <xsl:template mode="app:annotations" match="document-node() | node()">
+        <xsl:variable name="id" as="xs:string" select="$annot:source"/>
+        <xsl:variable name="entries" as="map(*)*" select="app:apparatus-entries(.)"/>
+        <xsl:sequence
+            select="annot:page($id, $entries ! app:css-selector-apparatus(.), $app:annotations-type, $app:annotations-label, $app:static-class)"
+        />
+    </xsl:template>
 
 </xsl:package>
