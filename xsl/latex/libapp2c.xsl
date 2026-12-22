@@ -71,8 +71,8 @@
             <xsl:template name="app:footnote-marks" visibility="public">
                 <xsl:param name="entries" as="map(xs:string, map(*))"/>
                 <xsl:param name="context" as="element()" required="false" select="."/>
-                <xsl:variable name="element-id"
-                    select="if ($context/@xml:id) then $context/@xml:id else generate-id($context)"/>
+                <!-- like in HTML, the keys of the entries map are IDs based on generate-id() -->
+                <xsl:variable name="element-id" select="generate-id($context)"/>
                 <xsl:if test="map:contains($entries, $element-id)">
                     <xsl:variable name="entry" select="map:get($entries, $element-id)"/>
                     <!-- get the apparatus entries for this context -->

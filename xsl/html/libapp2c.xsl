@@ -204,8 +204,11 @@
             <xsl:template name="app:footnote-marks" visibility="public">
                 <xsl:param name="entries" as="map(xs:string, map(*))"/>
                 <xsl:param name="context" as="element()" required="false" select="."/>
-                <xsl:variable name="element-id"
-                    select="if ($context/@xml:id) then $context/@xml:id else generate-id($context)"/>
+                <!--
+                    keys of the map from seed:note-based-apparatus-nodes-map#2 are made from
+                    generate-id() on the apparatus element, thus check against generate-id($context)
+                -->
+                <xsl:variable name="element-id" select="generate-id($context)"/>
                 <xsl:if test="map:contains($entries, $element-id)">
                     <xsl:variable name="entry" select="map:get($entries, $element-id)"/>
                     <sup class="apparatus-footnote-mark footnote-mark">
@@ -223,8 +226,12 @@
             <xsl:template name="app:inline-alternatives" visibility="public">
                 <xsl:param name="entries" as="map(xs:string, map(*))"/>
                 <xsl:param name="context" as="element()" required="false" select="."/>
+                <!--
+                    keys of the map from seed:note-based-apparatus-nodes-map#2 are made from
+                    generate-id() on the apparatus element, thus check against generate-id($context)
+                -->
                 <xsl:param name="element-id" as="xs:string" required="false"
-                    select="if ($context/@xml:id) then string($context/@xml:id) else generate-id($context)"/>
+                    select="generate-id($context)"/>
                 <xsl:variable name="popup-id" select="concat($element-id, '-popup')"/>
                 <xsl:if test="map:contains($entries, $element-id)">
                     <xsl:variable name="entry" as="map(*)" select="map:get($entries, $element-id)"/>

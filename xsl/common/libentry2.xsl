@@ -335,7 +335,9 @@ see xsl/projects/alea/preview.xsl
 
 
 
-    <!-- make a map that can be used to add apparatus footnote signs into the main (edited) text -->
+    <!-- make a map that can be used to add apparatus footnote signs into the main (edited) text
+        The keys of the map are made by generate-id() on the entry element.
+    -->
     <xsl:function name="seed:note-based-apparatus-nodes-map" as="map(xs:string, map(*))"
         visibilty="final">
         <xsl:param name="entries" as="map(*)*"/>
@@ -357,8 +359,8 @@ see xsl/projects/alea/preview.xsl
                         </xsl:otherwise>
                     </xsl:choose>
                 </xsl:variable>
-                <xsl:variable name="element-node-id" select="map:get($entry, 'entry-id')"/>
-                <xsl:map-entry key="$element-node-id">
+                <!-- keys in the map come from generate-id() on the entry element -->
+                <xsl:map-entry key="map:get($entry, 'entry') => generate-id()">
                     <xsl:map>
                         <xsl:map-entry key="'entry-id'" select="map:get($entry, 'entry-id')"/>
                         <xsl:map-entry key="'number'" select="map:get($entry, 'number')"/>
