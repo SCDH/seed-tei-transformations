@@ -163,7 +163,7 @@
 
   <xsl:mode name="ent:json" on-no-match="deep-skip" visibility="final"/>
 
-  <xsl:template match="document-node()" mode="ent:json">
+  <xsl:template match="document-node() | node()" mode="ent:json">
     <xsl:variable name="id" as="xs:string" select="$ent:source"/>
     <xsl:variable name="entries" as="map(*)*"
       select="(ent:entries(., $ent:entries-xpath, $ent:type-id) ! ent:get-linked(.) => common:unique()) ! ent:as-annotation(.)"/>
