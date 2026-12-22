@@ -5,7 +5,7 @@ This package provides in its public API:
 - seed:generated-id-to-deterministic#2
 
 Provided that the document does not change:
-The IDs are stable from run to run -- as opposed to fn:generate-id() which guaranties unique IDs
+The IDs are stable from run to run - as opposed to fn:generate-id() which guaranties unique IDs
 only for calls on the same node in the current runtime.
 
 There are different implementations available, which can be choosen by the static parameter
