@@ -14,6 +14,10 @@ There are different implementations available, which can be choosen by the stati
 - seed:build-deterministic-id-map: suitable only for a single document.
 - seed:build-deterministic-id-map-with-doc-prefix: suitable for multiple documents
 
+The complexity of these functions depends on the complexity of the implementation of generate-id().
+It is O(1) and so are the above functions for documents in Saxonica's TinyTree.
+
+Complexity is also determined by the support of xsl:function/@cache=true of the used XSLT processor.
 -->
 <xsl:package
   name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libid.xsl"
@@ -26,6 +30,21 @@ There are different implementations available, which can be choosen by the stati
 
   <xsl:variable name="map-implementation" as="function (node()) as map(xs:string, xs:string)"
     select="function-lookup(xs:QName($seed:deterministic-id-implementation), 1)"/>
+
+
+  <!-- returns the assigned @xml:id or a deterministic ID of a node -->
+  <xsl:function name="seed:get-id" as="xs:string" visibility="final">
+    <xsl:param name="context" as="node()"/>
+    <xsl:choose>
+      <xsl:when test="$context/@xml:id">
+        <xsl:value-of select="$context/@xml:id"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:value-of select="seed:deterministic-id($context)"/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+
 
   <!-- returns a deterministic ID for a node -->
   <xsl:function name="seed:deterministic-id" as="xs:string" visibility="final">
