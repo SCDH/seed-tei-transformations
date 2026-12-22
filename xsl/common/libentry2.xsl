@@ -70,6 +70,9 @@ see xsl/projects/alea/preview.xsl
         name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libcommon.xsl"
         package-version="0.1.0"/>
 
+    <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libid.xsl"
+        package-version="1.0.0"/>
 
     <xsl:expose component="mode" names="*" visibility="public"/>
     <xsl:expose component="template" names="seed:*" visibility="public"/>
@@ -283,6 +286,7 @@ see xsl/projects/alea/preview.xsl
                 <xsl:value-of select="$lemma-node-for-line"/>
             </xsl:if>
         </xsl:message>
+        <!-- entry-id: either @xml:id or deterministic ID -->
         <xsl:sequence select="
                 map {
                     'entry': $entry,
@@ -330,18 +334,6 @@ see xsl/projects/alea/preview.xsl
     </xsl:function>
 
 
-
-    <xsl:function name="seed:get-id" as="xs:string">
-        <xsl:param name="context" as="node()"/>
-        <xsl:choose>
-            <xsl:when test="$context/@xml:id">
-                <xsl:value-of select="$context/@xml:id"/>
-            </xsl:when>
-            <xsl:otherwise>
-                <xsl:value-of select="generate-id($context)"/>
-            </xsl:otherwise>
-        </xsl:choose>
-    </xsl:function>
 
     <!-- make a map that can be used to add apparatus footnote signs into the main (edited) text -->
     <xsl:function name="seed:note-based-apparatus-nodes-map" as="map(xs:string, map(*))"
