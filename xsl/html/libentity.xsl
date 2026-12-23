@@ -120,7 +120,7 @@
     <xsl:variable name="entries-by-text-node" as="map(xs:string, xs:string*)"
       select="map:merge($entries ! ent:entries-by-text-node(.), map {'duplicates': 'combine'})"/>
     <xsl:message>
-      <xsl:text>pers entries resolver setup up for </xsl:text>
+      <xsl:text>entity class resolver setup up for </xsl:text>
       <xsl:value-of select="map:size($entries-by-text-node)"/>
       <xsl:text> text nodes: </xsl:text>
       <xsl:value-of select="map:keys($entries-by-text-node)"/>
