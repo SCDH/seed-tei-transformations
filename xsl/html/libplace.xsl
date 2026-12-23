@@ -77,7 +77,7 @@
   </xsl:function>
 
   <xsl:template name="place:script" visibility="final">
-    <xsl:context-item as="document-node()" use="required"/>
+    <xsl:context-item as="node()" use="required"/>
     <xsl:param name="xpath" as="xs:string" select="$ent:entries-xpath"/>
     <xsl:param name="type" as="xs:integer" select="$ent:type-id"/>
     <xsl:param name="annot-type" as="xs:string*" select="$ent:type"/>
