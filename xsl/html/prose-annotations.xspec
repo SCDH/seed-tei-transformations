@@ -3,8 +3,10 @@
     xmlns:map="http://www.w3.org/2005/xpath-functions/map"
     xmlns:array="http://www.w3.org/2005/xpath-functions/array"
     xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ht="http://www.w3.org/1999/xhtml"
-    xmlns:html="http://scdh.wwu.de/transform/html#" xmlns:t="http://www.tei-c.org/ns/1.0"
-    stylesheet="prose-annotations.xsl" run-as="external">
+    xmlns:html="http://scdh.wwu.de/transform/html#" xmlns:test="http://scdh.wwu.de/transform/test#"
+    xmlns:t="http://www.tei-c.org/ns/1.0" stylesheet="prose-annotations.xsl" run-as="external">
+
+    <x:helper stylesheet="../../test/helper.xsl"/>
 
     <x:variable name="x:saxon-config" href="../../saxon.he.xml"/>
 
@@ -58,20 +60,18 @@
     <x:scenario label="person annotation spans in text">
         <x:context select="$tei-doc" mode="html:html"/>
         <x:expect label="has person annotation"
-            test="exists(//*:span[tokenize(@class) = 'annot-person'])"/>
+            test="test:nodes-with-classes(., 'annot-person') => exists()"/>
         <x:expect label="has person annotation with entity class"
-            test="exists(//*:span[tokenize(@class) = 'annot-person'][tokenize(@class) = 'person-inri'])"
-        />
+            test="test:nodes-with-classes(., ('annot-person', 'person-inri')) => exists()"/>
     </x:scenario>
 
     <x:scenario label="person annotation collection">
         <x:param name="embed-annotations" select="true()"/>
         <x:context select="$tei-doc" mode="html:html"/>
         <x:expect label="has person annotation collection"
-            test="(//*:script[starts-with(@type, 'application/ld+json')] ! parse-json(.)) => filter(function ($x) { map:get($x, 'type')[. = 'Persons'] => exists()}) => count()"
-            select="1"/>
+            test="test:get-annotations-by-type(., 'Persons') => count()" select="1"/>
         <x:expect label="has person annotation with CSS class selector"
-            test="(//*:script[starts-with(@type, 'application/ld+json')] ! parse-json(.)) => filter(function ($x) { map:get($x, 'type')[. = 'Persons'] => exists()}) => map:get('first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:get('value') "
+            test="test:get-annotations-by-type(., 'Persons') => test:get-annotation(1) => test:get-selector-value()"
             select="'.person-inri'"/>
     </x:scenario>
 
@@ -79,27 +79,24 @@
         <x:param name="embed-annotations" select="false()"/>
         <x:context select="$tei-doc" mode="html:html"/>
         <x:expect label="has person annotation collection"
-            test="(//*:script[starts-with(@type, 'application/ld+json')] ! parse-json(.)) => filter(function ($x) { map:get($x, 'type')[. = 'Persons'] => exists()}) => count()"
-            select="0"/>
+            test="test:get-annotations-by-type(., 'Persons') => count()" select="0"/>
     </x:scenario>
 
     <x:scenario label="place annotation spans in text">
         <x:context select="$tei-doc" mode="html:html"/>
         <x:expect label="has place annotation"
-            test="exists(//*:span[tokenize(@class) = 'annot-place'])"/>
+            test="test:nodes-with-classes(., 'annot-place') => exists()"/>
         <x:expect label="has place annotation with entity class"
-            test="exists(//*:span[tokenize(@class) = 'annot-place'][tokenize(@class) = 'place-oelberg'])"
-        />
+            test="test:nodes-with-classes(., ('annot-place', 'place-oelberg')) => exists()"/>
     </x:scenario>
 
     <x:scenario label="place annotation collection">
         <x:param name="embed-annotations" select="true()"/>
         <x:context select="$tei-doc" mode="html:html"/>
         <x:expect label="has place annotation collection"
-            test="(//*:script[starts-with(@type, 'application/ld+json')] ! parse-json(.)) => filter(function ($x) { map:get($x, 'type')[. = 'Places'] => exists()}) => count()"
-            select="1"/>
+            test="test:get-annotations-by-type(., 'Places') => count()" select="1"/>
         <x:expect label="has place annotation with CSS class selector"
-            test="(//*:script[starts-with(@type, 'application/ld+json')] ! parse-json(.)) => filter(function ($x) { map:get($x, 'type')[. = 'Places'] => exists()}) => map:get('first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:get('value') "
+            test="test:get-annotations-by-type(., 'Places') => test:get-annotation(1) => test:get-selector-value()"
             select="'.place-oelberg'"/>
     </x:scenario>
 
@@ -107,10 +104,7 @@
         <x:param name="embed-annotations" select="false()"/>
         <x:context select="$tei-doc" mode="html:html"/>
         <x:expect label="has place annotation collection"
-            test="(//*:script[starts-with(@type, 'application/ld+json')] ! parse-json(.)) => filter(function ($x) { map:get($x, 'type')[. = 'Places'] => exists()}) => count()"
-            select="0"/>
+            test="test:get-annotations-by-type(., 'Places') => count()" select="0"/>
     </x:scenario>
-
-
 
 </x:description>
