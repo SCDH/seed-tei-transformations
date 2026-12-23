@@ -50,6 +50,7 @@
     <!-- default rule: run all tests -->
     <target name="test" description="run all tests">
         <antcall target="test-xsl-common-libcommon.xsl"/>
+        <antcall target="test-xsl-common-libid.xsl"/>
         <antcall target="test-xsl-common-libapp2.xsl"/>
         <antcall target="test-xsl-common-libapp2-first-child.xsl"/>
         <antcall target="test-xsl-common-libkeys.xsl"/>
@@ -68,10 +69,13 @@
         <antcall target="test-xsl-html-prose-with-popups.xsl"/>
         <antcall target="test-xsl-html-prose-linebased.xsl"/>
         <antcall target="test-xsl-html-prose-footnotes.xsl"/>
+        <antcall target="test-xsl-html-prose-annotations.xsl"/>
         <antcall target="test-xsl-html-bible-with-popups.xsl"/>
         <antcall target="test-xsl-html-libapp2c.xsl"/>
         <antcall target="test-xsl-html-libapp2c-html-librend.xsl"/>
         <antcall target="test-xsl-html-libregister.xsl"/>
+        <antcall target="test-xsl-html-libpers.xsl"/>
+        <antcall target="test-xsl-html-libplace.xsl"/>
         <antcall target="test-xsl-latex-libreledmac.xsl"/>
         <antcall target="test-xsl-latex-librend.xsl"/>
         <antcall target="test-xsl-latex-libapp2c.xsl"/>
@@ -105,6 +109,12 @@
     <target name="test-xsl-common-libcommon.xsl">
         <antcall target="xspec.xspec" inheritall="false">
             <param name="xspec.xml" location="${basedir}/xsl/common/libcommon.xspec"/>
+        </antcall>
+    </target>
+
+    <target name="test-xsl-common-libid.xsl">
+        <antcall target="xspec.xspec" inheritall="false">
+            <param name="xspec.xml" location="${basedir}/xsl/common/libid.xspec"/>
         </antcall>
     </target>
 
@@ -204,6 +214,12 @@
         </antcall>
     </target>
 
+    <target name="test-xsl-html-prose-annotations.xsl">
+        <antcall target="xspec.xspec" inheritall="false">
+            <param name="xspec.xml" location="${basedir}/xsl/html/prose-annotations.xspec"/>
+        </antcall>
+    </target>
+
     <target name="test-xsl-html-prose-footnotes.xsl">
         <antcall target="xspec.xspec" inheritall="false">
             <param name="xspec.xml" location="${basedir}/xsl/html/prose-footnotes.xspec"/>
@@ -237,6 +253,18 @@
     <target name="test-xsl-html-libregister.xsl">
         <antcall target="xspec.xspec" inheritall="false">
             <param name="xspec.xml" location="${basedir}/xsl/html/libregister.xspec"/>
+        </antcall>
+    </target>
+
+    <target name="test-xsl-html-libpers.xsl">
+        <antcall target="xspec.xspec" inheritall="false">
+            <param name="xspec.xml" location="${basedir}/xsl/html/libpers.xspec"/>
+        </antcall>
+    </target>
+
+    <target name="test-xsl-html-libplace.xsl">
+        <antcall target="xspec.xspec" inheritall="false">
+            <param name="xspec.xml" location="${basedir}/xsl/html/libplace.xspec"/>
         </antcall>
     </target>
 

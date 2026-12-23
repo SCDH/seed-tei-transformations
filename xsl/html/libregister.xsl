@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- XSLT components for making a HTML table from listPers, listPlace etc.
+
+This packge's purpose is transforming entity lists into HTML. Use it in transformations
+to HTML; see libprose.xsl for an example use case.
+If you are looking for components for generating annotations from linked entity,
+have a look at libpers.xsl, libplace.xsl etc.
+-->
 <xsl:package
     name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libregister.xsl"
     package-version="1.0.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"

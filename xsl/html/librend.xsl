@@ -85,7 +85,7 @@ in the base text, the apparatus and in the editorial notes. -->
     </xsl:template>
 
     <xsl:template mode="text:text app:reading-text note:editorial" match="gi">
-        <span class="element">
+        <span>
             <xsl:call-template name="text:class-attribute"/>
             <span class="angle-brackets">
                 <xsl:text>&lt;</xsl:text>
@@ -100,7 +100,7 @@ in the base text, the apparatus and in the editorial notes. -->
     </xsl:template>
 
     <xsl:template mode="text:text app:reading-text note:editorial" match="att">
-        <span class="attribute">
+        <span>
             <xsl:call-template name="text:class-attribute"/>
             <span class="attribute-at">
                 <xsl:text>@</xsl:text>
@@ -112,7 +112,7 @@ in the base text, the apparatus and in the editorial notes. -->
     </xsl:template>
 
     <xsl:template mode="text:text app:reading-text note:editorial" match="val">
-        <span class="value">
+        <span>
             <xsl:call-template name="text:class-attribute"/>
             <span class="quotes">
                 <xsl:text>&quot;</xsl:text>
@@ -150,40 +150,46 @@ in the base text, the apparatus and in the editorial notes. -->
 
     <!-- space left by scribe (lacuna) -->
     <xsl:template mode="text:text app:reading-text" match="space">
-        <span class="static-text space">[...]</span>
+        <span>
+            <xsl:call-template name="text:class-attribute"/>
+            <xsl:text>[...]</xsl:text>
+        </span>
     </xsl:template>
 
     <!-- space left by scribe with quantity annotation -->
     <xsl:template mode="app:reading-text" match="space[@quantity]">
-        <xsl:try>
-            <xsl:variable name="quantity" as="xs:integer" select="xs:integer(@quantity)"/>
-            <xsl:choose>
-                <xsl:when test="$quantity gt 3">
-                    <span class="static-text space">[...</span>
+        <span>
+            <xsl:call-template name="text:class-attribute"/>
+            <xsl:try>
+                <xsl:variable name="quantity" as="xs:integer" select="xs:integer(@quantity)"/>
+                <xsl:choose>
+                    <xsl:when test="$quantity gt 3">
+                        <span class="static-text">[...</span>
+                        <span class="quantity-annotation" style="vertical-align: super">
+                            <xsl:value-of select="@quantity || ' ' || @unit"/>
+                        </span>
+                        <xsl:for-each select="4 to min(($quantity, 10))">
+                            <xsl:text>.</xsl:text>
+                        </xsl:for-each>
+                        <span class="static-text">]</span>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <span class="static-text">[..</span>
+                        <span class="quantity-annotation" style="vertical-align: super">
+                            <xsl:value-of select="@quantity || ' ' || @unit"/>
+                        </span>
+                        <span class="static-text">.]</span>
+                    </xsl:otherwise>
+                </xsl:choose>
+                <xsl:catch>
+                    <span class="static-text">[..</span>
                     <span class="quantity-annotation" style="vertical-align: super">
                         <xsl:value-of select="@quantity || ' ' || @unit"/>
                     </span>
-                    <xsl:for-each select="4 to min(($quantity, 10))">
-                        <xsl:text>.</xsl:text>
-                    </xsl:for-each>
-                    <span class="static-text space">]</span>
-                </xsl:when>
-                <xsl:otherwise>
-                    <span class="static-text space">[..</span>
-                    <span class="quantity-annotation" style="vertical-align: super">
-                        <xsl:value-of select="@quantity || ' ' || @unit"/>
-                    </span>
-                    <span class="static-text space">.]</span>
-                </xsl:otherwise>
-            </xsl:choose>
-            <xsl:catch>
-                <span class="static-text space">[..</span>
-                <span class="quantity-annotation" style="vertical-align: super">
-                    <xsl:value-of select="@quantity || ' ' || @unit"/>
-                </span>
-                <span class="static-text space">.]</span>
-            </xsl:catch>
-        </xsl:try>
+                    <span class="static-text">.]</span>
+                </xsl:catch>
+            </xsl:try>
+        </span>
     </xsl:template>
 
     <!-- drop attributes for which there is not special rule -->

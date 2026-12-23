@@ -82,9 +82,9 @@
     <x:variable name="apparatus-entries" select="$sic1, $app1"/>
 
     <x:variable name="apparatus-entry-map" select="map{
-        map:get($note1, 'entry-id'): map {'entry': map:get($note1, 'entry-id'), 'entries': $note1, 'number': 2, 'after': true()},
-        map:get($sic1, 'entry-id'): map {'entry': map:get($sic1, 'entry-id'), 'entries': $sic1, 'number': 2, 'after': true()},
-        map:get($app1, 'entry-id'): map {'entry': map:get($app1, 'entry-id'), 'entries': $app1, 'number': 1, 'after': true()}
+        map:get($note1, 'entry') => generate-id(): map {'entry': map:get($note1, 'entry-id'), 'entries': $note1, 'number': 2, 'after': true()},
+        map:get($sic1, 'entry') => generate-id(): map {'entry': map:get($sic1, 'entry-id'), 'entries': $sic1, 'number': 2, 'after': true()},
+        map:get($app1, 'entry') => generate-id(): map {'entry': map:get($app1, 'entry-id'), 'entries': $app1, 'number': 1, 'after': true()}
         }"/>
 
     <x:scenario label="apparatus entries"
@@ -188,7 +188,7 @@
         'lemma-grouping-ids': $tei-text2//t:app[1]/t:lem//text() ! generate-id(.) }"/>
 
     <x:variable name="apparatus-entry-map2" select="map{
-        map:get($app2, 'entry-id'): map {'entry': map:get($app2, 'entry-id'), 'entries': $app2, 'number': 1, 'after': true()}
+        map:get($app2, 'entry') => generate-id(): map {'entry': map:get($app2, 'entry-id'), 'entries': $app2, 'number': 1, 'after': true()}
         }"/>
 
 

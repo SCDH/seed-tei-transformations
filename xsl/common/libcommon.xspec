@@ -6,6 +6,17 @@
   xmlns:ht="http://www.w3.org/1999/xhtml" xmlns:tei="http://www.tei-c.org/ns/1.0"
   xmlns:common="http://scdh.wwu.de/transform/common#" stylesheet="libcommon.xsl" run-as="external">
 
+  <x:variable name="tei-doc">
+    <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="de">
+      <teiHeader/>
+      <facsimile/>
+      <text/>
+    </TEI>
+  </x:variable>
+
+  <x:variable name="parts"
+    select="$tei-doc//*:teiHeader[1], $tei-doc//*:facsimile[1], $tei-doc//*:teiHeader[1], $tei-doc//*:text[1], $tei-doc//*:text[1], $tei-doc//*:text[1]"/>
+
   <x:variable name="x:saxon-config">
     <configuration xmlns="http://saxon.sf.net/ns/configuration">
       <xsltPackages>
@@ -15,6 +26,14 @@
       </xsltPackages>
     </configuration>
   </x:variable>
+
+  <x:scenario label="common:unique">
+    <x:call function="common:unique">
+      <x:param select="$parts"/>
+    </x:call>
+    <x:expect label="length" test="count(//*)" select="3"/>
+    <x:expect label="length of tag names" test="count(distinct-values(//*/name())) " select="3"/>
+  </x:scenario>
 
   <x:scenario label="common:has-text-sibling with text siblings">
     <x:context>

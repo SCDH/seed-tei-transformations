@@ -44,6 +44,18 @@ Note, that there is a default mode in this package.
     <!-- whether to make line-based text-image linking -->
     <xsl:param name="text:line-facs-linking" as="xs:boolean" select="false()" required="false"/>
 
+    <!-- whether to wrap every text node into a span element -->
+    <xsl:variable name="text:text-wrapping" as="xs:boolean" select="false()" visibility="public"/>
+
+
+    <!-- a sequence of function references for making HTML class attribute values -->
+    <xsl:variable name="text:class-resolvers" as="(function (node()) as xs:string*)*"
+        visibility="public" select="()"/>
+
+    <xsl:variable name="text:class-resolvers-in-libtext" as="(function (node()) as xs:string*)*"
+        visibility="public"
+        select="function-lookup(xs:QName('text:node-id'), 1), function-lookup(xs:QName('text:lb-class'), 1)"/>
+
 
     <!-- keys cannot be importet via use-package -->
     <xsl:import href="../common/libkeys.xsl"/>
@@ -169,6 +181,7 @@ Note, that there is a default mode in this package.
 
             <xsl:template mode="text:text" match="text()">
                 <xsl:call-template name="text:line-facs-linking">
+                    <xsl:with-param name="context" select="."/>
                     <xsl:with-param name="content" as="node()*">
                         <xsl:call-template name="source:text-node"/>
                     </xsl:with-param>
@@ -248,6 +261,7 @@ Note, that there is a default mode in this package.
                     <xsl:text>cutting whitespace at both ends</xsl:text>
                 </xsl:message>
                 <xsl:call-template name="text:line-facs-linking">
+                    <xsl:with-param name="context" select="."/>
                     <xsl:with-param name="content" as="item()*">
                         <xsl:call-template name="source:text-node">
                             <xsl:with-param name="content"
@@ -262,6 +276,7 @@ Note, that there is a default mode in this package.
                     <xsl:text>cutting whitespace at end</xsl:text>
                 </xsl:message>
                 <xsl:call-template name="text:line-facs-linking">
+                    <xsl:with-param name="context" select="."/>
                     <xsl:with-param name="content" as="item()*">
                         <xsl:call-template name="source:text-node">
                             <xsl:with-param name="content" select="replace(., '\s+$', '')"/>
@@ -275,6 +290,7 @@ Note, that there is a default mode in this package.
                     <xsl:text>cutting whitespace a beginning</xsl:text>
                 </xsl:message>
                 <xsl:call-template name="text:line-facs-linking">
+                    <xsl:with-param name="context" select="."/>
                     <xsl:with-param name="content" as="item()*">
                         <xsl:call-template name="source:text-node">
                             <xsl:with-param name="content" select="replace(., '^\s+', '')"/>
@@ -359,9 +375,11 @@ Note, that there is a default mode in this package.
             <!-- The first element is presented in the text. So order matters! -->
             <xsl:template match="choice">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="choice">
+                <span>
                     <xsl:call-template name="text:standard-attributes"/>
-                    <xsl:call-template name="text:class-attribute"/>
+                    <xsl:call-template name="text:class-attribute">
+                        <xsl:with-param name="additional" select="local-name(*[1])"/>
+                    </xsl:call-template>
                     <xsl:apply-templates select="@*"/>
                     <xsl:apply-templates select="*[1]"/>
                 </span>
@@ -373,7 +391,7 @@ Note, that there is a default mode in this package.
             <xsl:template
                 match="choice[seg and exists($wit:witness) and (seg/@source ! tokenize(.) ! replace(., '^#', '')) = $wit:witness]">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="choice">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@*"/>
                     <xsl:apply-templates
@@ -387,9 +405,9 @@ Note, that there is a default mode in this package.
             <!-- the text contains the corrected passage (emendatio) -->
             <xsl:template match="choice[sic and corr]" use-when="not($compat:first-child)">
                 <xsl:apply-templates mode="text:hook-before" select="corr"/>
-                <span class="corr">
+                <span>
                     <xsl:call-template name="text:class-attribute">
-                        <xsl:with-param name="context" select="corr"/>
+                        <xsl:with-param name="additional" select="'corr'"/>
                     </xsl:call-template>
                     <xsl:apply-templates select="@*, corr/@*"/>
                     <xsl:apply-templates select="corr/node()"/>
@@ -401,7 +419,7 @@ Note, that there is a default mode in this package.
             <!-- the text contains the regularized passage -->
             <xsl:template match="choice[orig and reg]" use-when="not($compat:first-child)">
                 <xsl:apply-templates mode="text:hook-before" select="reg"/>
-                <span class="reg">
+                <span>
                     <xsl:call-template name="text:class-attribute">
                         <xsl:with-param name="context" select="reg"/>
                     </xsl:call-template>
@@ -415,7 +433,7 @@ Note, that there is a default mode in this package.
             <!-- the text contains the expanded word -->
             <xsl:template match="choice[abbr and expan]" use-when="not($compat:first-child)">
                 <xsl:apply-templates mode="text:hook-before" select="expan"/>
-                <span class="expan">
+                <span>
                     <xsl:call-template name="text:class-attribute">
                         <xsl:with-param name="context" select="expan"/>
                     </xsl:call-template>
@@ -429,7 +447,7 @@ Note, that there is a default mode in this package.
             <!-- a scribal correction with deletion and addition -->
             <xsl:template match="subst[del and add]">
                 <xsl:apply-templates mode="text:hook-before" select="add"/>
-                <span class="add subst">
+                <span>
                     <xsl:call-template name="text:class-attribute">
                         <xsl:with-param name="context" select="add"/>
                     </xsl:call-template>
@@ -459,7 +477,7 @@ Note, that there is a default mode in this package.
 
             <xsl:template match="unclear">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="unclear">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@* | node()"/>
                 </span>
@@ -471,7 +489,7 @@ Note, that there is a default mode in this package.
             <xsl:template
                 match="sic | corr | orig | reg | abbr | expan | seg | quote | q | del | add">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="{name(.)}">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@* | node()"/>
                 </span>
@@ -483,7 +501,7 @@ Note, that there is a default mode in this package.
 
             <xsl:template match="supplied[not(parent::choice)]">
                 <xsl:apply-templates mode="text:hook-before" select="."/>
-                <span class="supplied">
+                <span>
                     <xsl:call-template name="text:class-attribute"/>
                     <xsl:apply-templates select="@* | node()"/>
                 </span>
@@ -606,36 +624,62 @@ Note, that there is a default mode in this package.
         <xsl:param name="context" as="element()" required="false" select="."/>
     </xsl:template>
 
-    <!-- wraps text nodes into spans for line-based -->
+    <!-- wraps text nodes into spans and adds class attributes
+        $content: text content
+        $context: context node
+        Per default, $content and $content are the same: the text node context. If $content is used to pass in modified
+        text content, the context node should be passed in too, in order to keep track of the XML context for axis steps
+        etc.
+    -->
     <xsl:template name="text:line-facs-linking" visibility="final">
         <xsl:context-item as="text()" use="required"/>
         <xsl:param name="content" as="item()*" select="." required="false"/>
+        <xsl:param name="context" as="text()" select="." required="false"/>
         <xsl:choose>
-            <xsl:when test="not($text:line-facs-linking)">
-                <xsl:copy-of select="$content"/>
-            </xsl:when>
-            <xsl:otherwise>
-                <xsl:variable name="lb" as="element(lb)?" select="preceding::lb[1]"/>
-                <xsl:variable name="facs" as="xs:string">
-                    <xsl:choose>
-                        <xsl:when test="$lb/@facs">
-                            <xsl:value-of select="$lb/@facs => replace('^#', '')"/>
-                        </xsl:when>
-                        <xsl:when test="$lb/@xml:id">
-                            <xsl:value-of select="$lb/@xml:id"/>
-                        </xsl:when>
-                        <xsl:otherwise>
-                            <xsl:value-of select="generate-id($lb)"/>
-                        </xsl:otherwise>
-                    </xsl:choose>
-                </xsl:variable>
-                <span class="facs-{$facs} text-{generate-id(.)} line-snippet"
-                    data-linefacs="{$facs}">
+            <xsl:when test="$text:text-wrapping or $text:line-facs-linking">
+                <!-- call all class resolver functions on the current context -->
+                <xsl:variable name="classes" as="xs:string*"
+                    select="($text:class-resolvers, $text:class-resolvers-in-libtext) ! .($context)"/>
+                <span>
+                    <xsl:if test="not(empty($classes))">
+                        <xsl:attribute name="class" select="string-join($classes, ' ')"/>
+                    </xsl:if>
                     <xsl:copy-of select="$content"/>
                 </span>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:sequence select="$content"/>
             </xsl:otherwise>
         </xsl:choose>
     </xsl:template>
 
+
+    <!-- class resolvers -->
+
+    <!-- returns a class name based on generate-id -->
+    <xsl:function name="text:node-id" as="xs:string*">
+        <xsl:param name="context" as="node()"/>
+        <xsl:if test="$context[text()]">
+            <xsl:value-of select="'text-' || generate-id($context)"/>
+        </xsl:if>
+    </xsl:function>
+
+    <!-- returns a class name for line-based highlighting -->
+    <xsl:function name="text:lb-class" as="xs:string*">
+        <xsl:param name="text" as="node()"/>
+        <xsl:variable name="lb" as="element(lb)?" select="$text/preceding::lb[1]"/>
+        <xsl:choose>
+            <xsl:when test="not($text:line-facs-linking) or empty($lb)"/>
+            <xsl:when test="$lb/@facs">
+                <xsl:value-of select="'facs-snippet', 'facs-' || $lb/@facs => replace('^#', '')"/>
+            </xsl:when>
+            <xsl:when test="$lb/@xml:id">
+                <xsl:value-of select="'facs-snippet', 'facs-' || $lb/@xml:id"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:value-of select="'facs-snippet', 'facs-' || generate-id($lb)"/>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:function>
 
 </xsl:package>

@@ -70,6 +70,9 @@ see xsl/projects/alea/preview.xsl
         name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libcommon.xsl"
         package-version="0.1.0"/>
 
+    <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libid.xsl"
+        package-version="1.0.0"/>
 
     <xsl:expose component="mode" names="*" visibility="public"/>
     <xsl:expose component="template" names="seed:*" visibility="public"/>
@@ -116,6 +119,33 @@ see xsl/projects/alea/preview.xsl
             (concat($lemma-text[1], ' … ', $lemma-text[last()]))
             else
             string-join($lemma-text, ' ')"/>
+    </xsl:function>
+
+    <!-- for a given entry map, this function returns a mapping of text nodes to the entry's identifier -->
+    <xsl:function name="seed:entry-map-by-text-node" as="map(xs:string, xs:string)"
+        visibility="final">
+        <xsl:param name="entry" as="map(*)"/>
+        <xsl:variable as="xs:string" name="entry-id" select="seed:entry-class($entry)"/>
+        <xsl:map>
+            <xsl:for-each select="map:get($entry, 'lemma-text-nodes')">
+                <xsl:map-entry key="generate-id(.)" select="$entry-id"/>
+            </xsl:for-each>
+        </xsl:map>
+    </xsl:function>
+
+    <xsl:variable name="seed:class-prefix" as="xs:string" select="''" visibility="public"/>
+
+    <xsl:function name="seed:entry-class" as="xs:string" visibility="public">
+        <xsl:param name="entry" as="map(*)"/>
+        <xsl:sequence select="$seed:class-prefix || map:get($entry, 'entry-id')"/>
+    </xsl:function>
+
+    <xsl:function name="seed:entry-maps-by-text-node" as="map(xs:string, xs:string+)"
+        visibility="final">
+        <xsl:param name="entries" as="map(*)*"/>
+        <xsl:sequence
+            select="map:merge($entries ! seed:entry-map-by-text-node(.), map {'duplicates': 'combine'})"
+        />
     </xsl:function>
 
     <!--
@@ -256,6 +286,7 @@ see xsl/projects/alea/preview.xsl
                 <xsl:value-of select="$lemma-node-for-line"/>
             </xsl:if>
         </xsl:message>
+        <!-- entry-id: either @xml:id or deterministic ID -->
         <xsl:sequence select="
                 map {
                     'entry': $entry,
@@ -269,19 +300,44 @@ see xsl/projects/alea/preview.xsl
                 }"/>
     </xsl:function>
 
-    <xsl:function name="seed:get-id" as="xs:string">
-        <xsl:param name="context" as="node()"/>
-        <xsl:choose>
-            <xsl:when test="$context/@xml:id">
-                <xsl:value-of select="$context/@xml:id"/>
-            </xsl:when>
-            <xsl:otherwise>
-                <xsl:value-of select="generate-id($context)"/>
-            </xsl:otherwise>
-        </xsl:choose>
+    <!-- make entries in context from an XPath expression and with a provided function for getting the envolved text nodes -->
+    <xsl:function name="seed:mk-entries" as="map(*)*" visibility="final">
+        <xsl:param name="context" as="node()*"/>
+        <xsl:param name="app-entries-xpath" as="xs:string"/>
+        <xsl:param name="type" as="xs:integer"/>
+        <xsl:param name="lemma-text-nodes-function" as="function (element()) as text()*"/>
+        <!-- we first generate a sequence of all elements that should show up in the apparatus -->
+        <xsl:variable name="entry-elements" as="element()*">
+            <xsl:choose>
+                <xsl:when test="count($context) eq 1">
+                    <xsl:evaluate as="element()*" context-item="$context" expand-text="true"
+                        xpath="$app-entries-xpath"/>
+                </xsl:when>
+                <xsl:when test="empty($context)">
+                    <xsl:sequence select="()"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:for-each select="$context">
+                        <xsl:evaluate as="element()*" context-item="." expand-text="true"
+                            xpath="$app-entries-xpath"/>
+                    </xsl:for-each>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:variable>
+        <xsl:message use-when="system-property('debug') eq 'true'">
+            <xsl:text>Elements for apparatus: </xsl:text>
+            <xsl:value-of select="$entry-elements ! name()"/>
+        </xsl:message>
+        <xsl:sequence as="map(*)*"
+            select="$entry-elements ! seed:mk-entry-map(., position(), $type, $lemma-text-nodes-function(.))"
+        />
     </xsl:function>
 
-    <!-- make a map that can be used to add apparatus footnote signs into the main (edited) text -->
+
+
+    <!-- make a map that can be used to add apparatus footnote signs into the main (edited) text
+        The keys of the map are made by generate-id() on the entry element.
+    -->
     <xsl:function name="seed:note-based-apparatus-nodes-map" as="map(xs:string, map(*))"
         visibilty="final">
         <xsl:param name="entries" as="map(*)*"/>
@@ -303,8 +359,8 @@ see xsl/projects/alea/preview.xsl
                         </xsl:otherwise>
                     </xsl:choose>
                 </xsl:variable>
-                <xsl:variable name="element-node-id" select="map:get($entry, 'entry-id')"/>
-                <xsl:map-entry key="$element-node-id">
+                <!-- keys in the map come from generate-id() on the entry element -->
+                <xsl:map-entry key="map:get($entry, 'entry') => generate-id()">
                     <xsl:map>
                         <xsl:map-entry key="'entry-id'" select="map:get($entry, 'entry-id')"/>
                         <xsl:map-entry key="'number'" select="map:get($entry, 'number')"/>

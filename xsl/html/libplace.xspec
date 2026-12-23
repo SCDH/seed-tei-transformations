@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ht="http://www.w3.org/1999/xhtml"
+    xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:ent="http://scdh.wwu.de/transform/entity#"
+    xmlns:pers="http://scdh.wwu.de/transform/person#" xmlns:t="http://www.tei-c.org/ns/1.0"
+    stylesheet="libplace.xsl" run-as="external">
+
+    <x:import href="libentity.xspec"/>
+
+    <x:variable name="annotated-doc">
+        <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="de">
+            <teiHeader>
+                <fileDesc>
+                    <titleStmt>
+                        <title>Trawr-Gesang von der noth Christi am Oelberg in dem Garten</title>
+                        <author>Friedrich Spee</author>
+                    </titleStmt>
+                    <publicationStmt>
+                        <p>1649</p>
+                    </publicationStmt>
+                    <sourceDesc>
+                        <listWit><witness xml:id="W"/></listWit>
+                    </sourceDesc>
+                </fileDesc>
+            </teiHeader>
+            <text>
+                <body>
+                    <lg>
+                        <head>Trawr-Gesang von der noth Christi am <placeName ref="#oelberg"
+                                >Oelberg</placeName> in dem Garten</head>
+                        <lg>
+                            <l xml:id="v1">Bey stiller nacht <caesura/> zur ersten wacht</l>
+                            <l xml:id="v2">Ein stimm sich gund zu klagen.</l>
+                        </lg>
+                        <lg>
+                            <l xml:id="v3">Jch nam in acht <caesura/> waß die doch sagt;</l>
+                            <l xml:id="v4">That hin mit augen schlagen. </l>
+                        </lg>
+                    </lg>
+                </body>
+                <back>
+                    <listPlace>
+                        <place xml:id="oelberg">
+                            <placeName>Ölberg</placeName>
+                        </place>
+                    </listPlace>
+                </back>
+            </text>
+        </TEI>
+    </x:variable>
+
+    <x:scenario label="annotations">
+        <x:context select="$annotated-doc" mode="ent:json"/>
+        <x:expect label="has specific annotation type"
+            test="map:get(., 'type') => array:filter(function ($x) { $x = 'Places' }) => array:size()"
+            select="1"/>
+        <x:expect label="has specific collection class"
+            test="map:get(., 'collectionClass') => string()" select="'annot-place'"/>
+        <x:expect label="has total number of annotations" test="map:get(., 'total')" select="1"/>
+        <x:expect label="body has content"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:get('value') => matches('Ölberg')"
+        />
+        <x:expect label="CssSelector"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:get('value')"
+            select="'.place-oelberg'"/>
+    </x:scenario>
+
+</x:description>

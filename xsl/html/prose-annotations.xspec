@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
+    xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
+    xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ht="http://www.w3.org/1999/xhtml"
+    xmlns:html="http://scdh.wwu.de/transform/html#" xmlns:test="http://scdh.wwu.de/transform/test#"
+    xmlns:t="http://www.tei-c.org/ns/1.0" stylesheet="prose-annotations.xsl" run-as="external">
+
+    <x:helper stylesheet="../../test/helper.xsl"/>
+
+    <x:variable name="x:saxon-config" href="../../saxon.he.xml"/>
+
+    <x:variable name="tei-doc">
+        <TEI xmlns="http://www.tei-c.org/ns/1.0" xml:lang="de">
+            <teiHeader>
+                <fileDesc>
+                    <titleStmt>
+                        <title>Trawr-Gesang von der noth Christi am Oelberg in dem Garten</title>
+                        <author>Friedrich Spee</author>
+                    </titleStmt>
+                    <publicationStmt>
+                        <p>1649</p>
+                    </publicationStmt>
+                    <sourceDesc>
+                        <listWit><witness xml:id="W"/></listWit>
+                    </sourceDesc>
+                </fileDesc>
+            </teiHeader>
+            <text>
+                <body>
+                    <lg>
+                        <head>Trawr-Gesang von der noth <persName ref="#inri">Christi</persName> am
+                                <placeName ref="#oelberg">Oelberg</placeName> in dem Garten</head>
+                        <lg>
+                            <l xml:id="v1">Bey stiller nacht <caesura/> zur ersten wacht</l>
+                            <l xml:id="v2">Ein stimm sich <choice><sic>gund</sic><corr>kund
+                                        tat</corr></choice> zu klagen.</l>
+                        </lg>
+                        <lg>
+                            <l xml:id="v3">Jch nam in acht <caesura/> waß die doch sagt;</l>
+                            <l xml:id="v4">That hin mit augen schlagen. </l>
+                        </lg>
+                    </lg>
+                </body>
+                <back>
+                    <listPers>
+                        <person xml:id="inri">
+                            <persName>Jesus von Nazareth</persName>
+                        </person>
+                    </listPers>
+                    <listPlace>
+                        <place xml:id="oelberg">
+                            <placeName>Ölberg</placeName>
+                        </place>
+                    </listPlace>
+                </back>
+            </text>
+        </TEI>
+    </x:variable>
+
+    <x:scenario label="text critical spans in text">
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has text critical annotation collection"
+            test="test:nodes-with-classes(., 'annot-crit') => exists()"/>
+        <x:expect label="has critical annotation with entry class"
+            test="test:nodes-with-classes(., ('annot-crit')) ! tokenize(@class) => count()"
+            select="2"/>
+    </x:scenario>
+
+    <x:scenario label="text critical annotation collection">
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has critical annotation collection"
+            test="test:get-annotations-by-type(., 'CriticalApparatus') => count()" select="1"/>
+        <x:expect label="has critical annotation"
+            test="test:get-annotations-by-type(., 'CriticalApparatus') ! map:get(., 'total')"
+            select="1"/>
+        <x:expect label="CSS class selector selects existing text span"
+            test="some $c in (test:nodes-with-classes(., ('annot-crit')) ! tokenize(@class)) satisfies $c = (test:get-annotations-by-type(., 'CriticalApparatus') => test:get-annotation(1) => test:get-selector-value() => substring(2))"
+        />
+    </x:scenario>
+
+    <x:scenario label="text critical annotation collection not embedded">
+        <x:param name="embed-annotations" select="false()"/>
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has no text critical annotation collection"
+            test="test:get-annotations-by-type(., 'CriticalApparatus') => count()" select="0"/>
+    </x:scenario>
+
+    <x:scenario label="person annotation spans in text">
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has person annotation"
+            test="test:nodes-with-classes(., 'annot-person') => exists()"/>
+        <x:expect label="has person annotation with entity class"
+            test="test:nodes-with-classes(., ('annot-person', 'person-inri')) => exists()"/>
+    </x:scenario>
+
+    <x:scenario label="person annotation collection">
+        <x:param name="embed-annotations" select="true()"/>
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has person annotation collection"
+            test="test:get-annotations-by-type(., 'Persons') => count()" select="1"/>
+        <x:expect label="has person annotation with CSS class selector"
+            test="test:get-annotations-by-type(., 'Persons') => test:get-annotation(1) => test:get-selector-value()"
+            select="'.person-inri'"/>
+    </x:scenario>
+
+    <x:scenario label="person annotation collection, not embedded">
+        <x:param name="embed-annotations" select="false()"/>
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has person annotation collection"
+            test="test:get-annotations-by-type(., 'Persons') => count()" select="0"/>
+    </x:scenario>
+
+    <x:scenario label="place annotation spans in text">
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has place annotation"
+            test="test:nodes-with-classes(., 'annot-place') => exists()"/>
+        <x:expect label="has place annotation with entity class"
+            test="test:nodes-with-classes(., ('annot-place', 'place-oelberg')) => exists()"/>
+    </x:scenario>
+
+    <x:scenario label="place annotation collection">
+        <x:param name="embed-annotations" select="true()"/>
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has place annotation collection"
+            test="test:get-annotations-by-type(., 'Places') => count()" select="1"/>
+        <x:expect label="has place annotation with CSS class selector"
+            test="test:get-annotations-by-type(., 'Places') => test:get-annotation(1) => test:get-selector-value()"
+            select="'.place-oelberg'"/>
+    </x:scenario>
+
+    <x:scenario label="place annotation collection not embedded">
+        <x:param name="embed-annotations" select="false()"/>
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has place annotation collection"
+            test="test:get-annotations-by-type(., 'Places') => count()" select="0"/>
+    </x:scenario>
+
+</x:description>

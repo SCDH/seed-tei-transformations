@@ -18,8 +18,11 @@
     xmlns:common="http://scdh.wwu.de/transform/common#"
     xmlns:text="http://scdh.wwu.de/transform/text#"
     xmlns:compat="http://scdh.wwu.de/transform/compat#"
+    xmlns:annot="http://scdh.wwu.de/transform/annotation#"
     xpath-default-namespace="http://www.tei-c.org/ns/1.0" exclude-result-prefixes="#all"
-    version="3.1">
+    default-mode="app:annotations" version="3.1">
+
+    <xsl:output method="json" media-type="application/ld+json" profile="'asdf'" indent="yes"/>
 
     <!-- with false (default), there are some specific templates for alternative text in choice -->
     <xsl:param name="compat:first-child" as="xs:boolean" select="false()" static="true"/>
@@ -28,6 +31,15 @@
 
     <!-- whether or not to have the "lemma]" in apparatus entries -->
     <xsl:param name="app:lemma" as="xs:boolean" select="true()" required="false"/>
+
+    <xsl:variable name="app:annotations-id" select="$annot:source || '#critical-apparatus'"/>
+
+    <xsl:variable name="app:annotations-label" as="item()?" select="'Critical Apparatus'"/>
+
+    <xsl:variable name="app:annotations-type" as="xs:string*" select="'CriticalApparatus'"/>
+
+    <xsl:variable name="app:static-class" as="xs:string" select="'annot-crit'" visibility="public"/>
+
 
     <xsl:import href="../common/libkeys.xsl"/>
 
@@ -43,6 +55,20 @@
         name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libwit.xsl"
         package-version="1.0.0">
         <xsl:accept component="variable" names="wit:witness" visibility="private"/>
+    </xsl:use-package>
+
+    <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/html/libannot.xsl"
+        package-version="1.0.0"> </xsl:use-package>
+
+    <xsl:use-package
+        name="https://scdh.zivgitlabpages.uni-muenster.de/tei-processing/transform/xsl/common/libentry2.xsl"
+        package-version="1.0.0">
+        <xsl:accept component="*" names="*" visibility="hidden"/>
+        <xsl:accept component="function" names="seed:entry-map-by-text-node#1" visibility="private"/>
+        <xsl:override>
+            <xsl:variable name="seed:class-prefix" as="xs:string" select="'crit-'"/>
+        </xsl:override>
     </xsl:use-package>
 
     <xsl:use-package
@@ -178,8 +204,11 @@
             <xsl:template name="app:footnote-marks" visibility="public">
                 <xsl:param name="entries" as="map(xs:string, map(*))"/>
                 <xsl:param name="context" as="element()" required="false" select="."/>
-                <xsl:variable name="element-id"
-                    select="if ($context/@xml:id) then $context/@xml:id else generate-id($context)"/>
+                <!--
+                    keys of the map from seed:note-based-apparatus-nodes-map#2 are made from
+                    generate-id() on the apparatus element, thus check against generate-id($context)
+                -->
+                <xsl:variable name="element-id" select="generate-id($context)"/>
                 <xsl:if test="map:contains($entries, $element-id)">
                     <xsl:variable name="entry" select="map:get($entries, $element-id)"/>
                     <sup class="apparatus-footnote-mark footnote-mark">
@@ -197,8 +226,12 @@
             <xsl:template name="app:inline-alternatives" visibility="public">
                 <xsl:param name="entries" as="map(xs:string, map(*))"/>
                 <xsl:param name="context" as="element()" required="false" select="."/>
+                <!--
+                    keys of the map from seed:note-based-apparatus-nodes-map#2 are made from
+                    generate-id() on the apparatus element, thus check against generate-id($context)
+                -->
                 <xsl:param name="element-id" as="xs:string" required="false"
-                    select="if ($context/@xml:id) then string($context/@xml:id) else generate-id($context)"/>
+                    select="generate-id($context)"/>
                 <xsl:variable name="popup-id" select="concat($element-id, '-popup')"/>
                 <xsl:if test="map:contains($entries, $element-id)">
                     <xsl:variable name="entry" as="map(*)" select="map:get($entries, $element-id)"/>
@@ -230,6 +263,23 @@
                     </span>
                 </xsl:if>
             </xsl:template>
+
+            <!-- Generate Web Annotation with CSS selector from an apparatus entry.
+                This is can be used for generating TextAPI data. -->
+            <xsl:function name="app:css-selector-apparatus" as="map(*)" visibility="public">
+                <xsl:param name="entry" as="map(*)"/>
+                <xsl:variable name="body">
+                    <xsl:call-template name="app:apparatus-entry">
+                        <xsl:with-param name="entries" select="$entry"/>
+                    </xsl:call-template>
+                </xsl:variable>
+                <xsl:variable name="class" as="xs:string" select="seed:entry-class($entry)"/>
+                <xsl:sequence
+                    select="annot:annotation(map:get($entry, 'entry-id'), $body, '.' || $class)"/>
+            </xsl:function>
+
+
+
 
 
             <!-- the template for an entry -->
@@ -751,6 +801,32 @@
         <style>
             <xsl:value-of select="$app:popup-css => unparsed-text()"/>
         </style>
+    </xsl:template>
+
+    <!-- a closure over a sequence of entries that serves as a HTML class resolver for text node wrappers -->
+    <xsl:function name="app:entries-class-resolver" as="function (node()) as xs:string*"
+        visibility="final">
+        <xsl:param name="entries" as="map(*)*"/>
+        <xsl:param name="static-class" as="xs:string"/>
+        <xsl:variable name="entries-by-text-node" as="map(xs:string, xs:string+)"
+            select="map:merge($entries ! seed:entry-map-by-text-node(.), map {'duplicates': 'combine'})"/>
+        <xsl:sequence select="function ($node as node()) as xs:string* {
+            let $classes:= map:get($entries-by-text-node, generate-id($node)) return
+            if (empty($classes)) then () else ($classes, $static-class)
+            }"/>
+    </xsl:function>
+
+
+    <!-- making web annotations with apparatus entries as annotation bodies -->
+
+    <xsl:mode name="app:annotations" on-no-match="deep-skip"/>
+
+    <xsl:template mode="app:annotations" match="document-node() | node()">
+        <xsl:variable name="id" as="xs:string" select="$annot:source"/>
+        <xsl:variable name="entries" as="map(*)*" select="app:apparatus-entries(.)"/>
+        <xsl:sequence
+            select="annot:page($id, $entries ! app:css-selector-apparatus(.), $app:annotations-type, $app:annotations-label, $app:static-class)"
+        />
     </xsl:template>
 
 </xsl:package>

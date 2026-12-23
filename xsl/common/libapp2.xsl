@@ -80,6 +80,7 @@ see xsl/projects/alea/preview.xsl
         <xsl:accept component="function" names="seed:mk-entry-map#4" visibility="final"/>
         <xsl:accept component="mode" names="seed:lemma-text-nodes" visibility="public"/>
         <xsl:accept component="function" names="seed:shorten-lemma#1" visibility="public"/>
+        <xsl:accept component="function" names="seed:entry-class#1" visibility="public"/>
         <xsl:accept component="variable" names="compat:*" visibility="hidden"/>
     </xsl:use-package>
 
@@ -348,6 +349,13 @@ see xsl/projects/alea/preview.xsl
         <xsl:param name="entries" as="map(xs:string, map(*))"/>
         <xsl:param name="context" as="element()" required="false" select="."/>
     </xsl:template>
+
+    <!-- Generate WADM annotations using CSS selectors to the text
+        where the annotation body represents an apparatus entry.
+        This is can be used for generating TextAPI data. -->
+    <xsl:function name="app:css-selector-apparatus" as="map(*)" visibility="abstract">
+        <xsl:param name="entry" as="map(*)"/>
+    </xsl:function>
 
 
     <!-- the template for an entry -->

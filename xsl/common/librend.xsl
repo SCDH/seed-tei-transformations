@@ -23,11 +23,17 @@ package system would allow this and even its adaption in a branch of the package
   <xsl:template name="text:class-attribute" visibility="public">
     <xsl:param name="context" as="element()" select="." required="false"/>
     <xsl:param name="additional" as="xs:string*" select="()" required="false"/>
+    <xsl:attribute name="class"
+      select="($context/local-name(), $additional, $context/@type) => string-join(' ')"
+    />
   </xsl:template>
 
   <xsl:template name="text:class-attribute-opt" visibility="public">
     <xsl:param name="context" as="element()" select="." required="false"/>
     <xsl:param name="additional" as="xs:string*" select="()" required="false"/>
+    <xsl:attribute name="class"
+      select="($context/local-name(), $additional, $context/@type) => string-join(' ')"
+    />
   </xsl:template>
 
   <!-- drop attributes for which there is not special rule -->

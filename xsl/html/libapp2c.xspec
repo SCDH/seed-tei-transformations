@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.jenitennison.com/xslt/xspec"
     xmlns:map="http://www.w3.org/2005/xpath-functions/map"
+    xmlns:array="http://www.w3.org/2005/xpath-functions/array"
     xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ht="http://www.w3.org/1999/xhtml"
     xmlns:tei="http://www.tei-c.org/ns/1.0" xmlns:app="http://scdh.wwu.de/transform/app#"
     xmlns:seed="http://scdh.wwu.de/transform/seed#" xmlns:wit="http://scdh.wwu.de/transform/wit#"
@@ -61,7 +62,7 @@
         </TEI>
     </x:variable>
 
-    <x:variable name="app1" select="map {'entry-id': 'd1.1.a1',
+    <x:variable name="app1" as="map(*)" select="map {'entry-id': 'd1.1.a1',
         'entry': $tei-text//t:app[1],
         'type': 1, 
         'number': 1, 
@@ -69,7 +70,7 @@
         'lemma-text-nodes': $tei-text//t:app[1]/t:lem/text(),
         'lemma-grouping-ids': '$tei-text//t:app[1]/t:lem/text() ! generate-id(.)' }"/>
 
-    <x:variable name="sic1" select="map {'entry-id': generate-id($tei-text//t:sic[1]),
+    <x:variable name="sic1" as="map(*)" select="map {'entry-id': generate-id($tei-text//t:sic[1]),
                      'entry': $tei-text//t:sic[1],
                      'type': 1,
                      'number': 2,
@@ -77,7 +78,7 @@
                      'lemma-text-nodes': $tei-text//t:sic[1]/text(),
                      'lemma-grouping-ids': $tei-text//t:sic[1]/text() ! generate-id(.) }"/>
 
-    <x:variable name="apparatus-entries" select="$sic1, $app1"/>
+    <x:variable name="apparatus-entries" as="map(*)*" select="$sic1, $app1"/>
 
     <x:variable name="apparatus-entry-map" select="map{
         map:get($sic1, 'entry-id'): map {'entry': map:get($sic1, 'entry-id'), 'entries': $sic1, 'number': 2, 'after': true()},
@@ -418,6 +419,83 @@
             test="exists(//span[tokenize(@class) = 'reading-annotation'][matches(., 'above')])"/>
         <x:expect label="has 1 reading annotation"
             test="count(//span[tokenize(@class) = 'reading-annotation'])" select="1"/>
+    </x:scenario>
+
+    <x:scenario label="WADM annotation with CssSelector from $sic1">
+        <x:context select="$tei-text"/>
+        <x:call function="app:css-selector-apparatus">
+            <x:param name="entry" select="$sic1"/>
+        </x:call>
+        <x:expect label="first item an Annotation" test=". => map:get('type') => string()"
+            select="'Annotation'"/>
+        <x:expect label="first item has id" test=". => map:contains('id')"/>
+        <x:expect label="first item id is"
+            test=". => map:get('id') => ends-with(generate-id($tei-text//t:sic[1]))"/>
+        <x:expect label="first item has body" test=". => map:contains('body')"/>
+        <x:expect label="first item has target" test=". => map:contains('target')"/>
+        <x:expect label="body a TextualBody"
+            test=". => map:get('body') => map:get('type') => string()" select="'TextualBody'"/>
+        <x:expect label="body format is text/html"
+            test=". => map:get('body') => map:get('format') => string()" select="'text/html'"/>
+        <x:expect label="body has value" test=". => map:get('body') => map:contains('value')"/>
+        <x:expect label="target has source" test=". => map:get('target') => map:contains('source')"/>
+        <x:expect label="target has source the format of which is text/html"
+            test=". => map:get('target') => map:get('format') => string()" select="'text/html'"/>
+        <x:expect label="target has CssSelector"
+            test=". => map:get('target') => map:get('selector') => map:get('type') => string()"
+            select="'CssSelector'"/>
+        <x:expect label="target selects element with the class named after entry ID"
+            test=". => map:get('target') => map:get('selector') => map:get('value') => string()"
+            select="'.crit-' || map:get($sic1, 'entry-id')"/>
+    </x:scenario>
+
+    <x:scenario label="web annotations via default mode, overall structure">
+        <x:context select="$tei-text" mode="app:annotations"/>
+        <x:expect label="has @context" test="map:contains(., '@context')"/>
+        <x:expect label="has @type" test="map:contains(., 'type')"/>
+        <x:expect label="is AnnotationCollection"
+            test="map:get(., 'type') => array:filter(function ($x) { $x = 'AnnotationCollection' }) => array:size()"
+            select="1"/>
+        <x:expect label="is CriticalApparatus"
+            test="map:get(., 'type') => array:filter(function ($x) { $x = 'CriticalApparatus' }) => array:size()"
+            select="1"/>
+        <x:expect label="has collection class" test="map:contains(., 'collectionClass')"/>
+        <x:expect label="collection class is annot-crit"
+            test="map:get(., 'collectionClass') => string()" select="'annot-crit'"/>
+        <x:expect label="has positive total" test="map:get(., 'total') > 0"/>
+        <x:expect label="count of items equals total"
+            test="map:get(., 'first') => map:get('items') => array:size() - map:get(., 'total')"
+            select="0"/>
+        <x:expect label="first annot has id"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('id')"/>
+        <x:expect label="first annot has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('type')"/>
+        <x:expect label="first annot has body"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('body')"/>
+        <x:expect label="first annot has target"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:contains('target')"/>
+        <x:expect label="first annot has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('type') => string()"
+            select="'Annotation'"/>
+        <x:expect label="first annot has body value"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:contains('value')"/>
+        <x:expect label="first annot has body format"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:contains('format')"/>
+        <x:expect label="first annot has body type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('body') => map:contains('type')"/>
+        <x:expect label="first annot has target value"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:contains('source')"/>
+        <x:expect label="first annot has target format"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:contains('format')"/>
+        <x:expect label="first annot has target selector"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:contains('selector')"/>
+        <x:expect label="first annot's selector has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:contains('type')"/>
+        <x:expect label="first annot's selector has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:contains('value')"/>
+        <x:expect label="first annot's selector has type"
+            test="map:get(., 'first') => map:get('items') => array:get(1) => map:get('target') => map:get('selector') => map:get('type') => string()"
+            select="'CssSelector'"/>
     </x:scenario>
 
 </x:description>

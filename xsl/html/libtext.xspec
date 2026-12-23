@@ -94,7 +94,7 @@
     <x:scenario label="mode text:text on front">
         <x:context select="$tei-text//t:front" mode="text:text"/>
         <x:expect label="result">
-            <div>VorredeDer hochwohlgebohrenen Prinzessin Z.</div>
+            <div class="...">VorredeDer hochwohlgebohrenen Prinzessin Z.</div>
         </x:expect>
     </x:scenario>
 
@@ -221,7 +221,8 @@
         </x:context>
         <x:expect label="has choice's seg" test="exists(//span[matches(@class, 'choice')])"/>
         <x:expect label="has seg's span" test="exists(//span[matches(@class, 'seg')])"/>
-        <x:expect label="has only one seg's span" test="count(//span[matches(@class, 'seg')])"
+        <x:expect label="has only one seg's span"
+            test="count(//span[matches(@class, 'seg') and not(matches(@class, 'choice'))])"
             select="1"/>
         <x:expect label="has 'first' text" test="//text() => string-join() => matches('first')"/>
         <x:expect label="has no 'second' text"
@@ -554,7 +555,7 @@
                 </facsimile>
             </TEI>
         </x:context>
-        <x:expect label="has line snippets" test="exists(//*[tokenize(@class) = 'line-snippet'])"/>
+        <x:expect label="has line snippets" test="exists(//*[tokenize(@class) = 'facs-snippet'])"/>
         <x:expect label="snippets in fl1.1"
             test="//*[tokenize(@class) = 'facs-fl1.1'] ! normalize-space(.)"
             select="('Synthetische Urteile', 'a priori', 'be')"/>
@@ -588,7 +589,7 @@
             </TEI>
         </x:context>
         <x:expect label="no line snippets"
-            test="exists(//*[tokenize(@class) = 'line-snippet']) => not()"/>
+            test="exists(//*[tokenize(@class) = 'facs-snippet']) => not()"/>
     </x:scenario>
 
 </x:description>
