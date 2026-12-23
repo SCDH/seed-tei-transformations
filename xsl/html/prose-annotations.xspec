@@ -33,7 +33,8 @@
                                 <placeName ref="#oelberg">Oelberg</placeName> in dem Garten</head>
                         <lg>
                             <l xml:id="v1">Bey stiller nacht <caesura/> zur ersten wacht</l>
-                            <l xml:id="v2">Ein stimm sich gund zu klagen.</l>
+                            <l xml:id="v2">Ein stimm sich <choice><sic>gund</sic><corr>kund
+                                        tat</corr></choice> zu klagen.</l>
                         </lg>
                         <lg>
                             <l xml:id="v3">Jch nam in acht <caesura/> waß die doch sagt;</l>
@@ -56,6 +57,34 @@
             </text>
         </TEI>
     </x:variable>
+
+    <x:scenario label="text critical spans in text">
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has text critical annotation collection"
+            test="test:nodes-with-classes(., 'annot-crit') => exists()"/>
+        <x:expect label="has critical annotation with entry class"
+            test="test:nodes-with-classes(., ('annot-crit')) ! tokenize(@class) => count()"
+            select="2"/>
+    </x:scenario>
+
+    <x:scenario label="text critical annotation collection">
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has critical annotation collection"
+            test="test:get-annotations-by-type(., 'CriticalApparatus') => count()" select="1"/>
+        <x:expect label="has critical annotation"
+            test="test:get-annotations-by-type(., 'CriticalApparatus') ! map:get(., 'total')"
+            select="1"/>
+        <x:expect label="CSS class selector selects existing text span"
+            test="some $c in (test:nodes-with-classes(., ('annot-crit')) ! tokenize(@class)) satisfies $c = (test:get-annotations-by-type(., 'CriticalApparatus') => test:get-annotation(1) => test:get-selector-value() => substring(2))"
+        />
+    </x:scenario>
+
+    <x:scenario label="text critical annotation collection not embedded">
+        <x:param name="embed-annotations" select="false()"/>
+        <x:context select="$tei-doc" mode="html:html"/>
+        <x:expect label="has no text critical annotation collection"
+            test="test:get-annotations-by-type(., 'CriticalApparatus') => count()" select="0"/>
+    </x:scenario>
 
     <x:scenario label="person annotation spans in text">
         <x:context select="$tei-doc" mode="html:html"/>
